@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <ProjectReference Include="../MicroWeave.Samples.Payments.Application/MicroWeave.Samples.Payments.Application.csproj" />
+    <ProjectReference Include="../MicroWeave.Samples.Payments.Domain/MicroWeave.Samples.Payments.Domain.csproj" />
+  </ItemGroup>
+</Project>

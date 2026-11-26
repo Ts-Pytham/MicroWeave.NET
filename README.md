@@ -1,0 +1,46 @@
+# MicroWeave.NET
+
+MicroWeave.NET is an open-source .NET starter kit for distributed systems. The planned product consists of .NET CLI templates for new systems and services, reusable application and messaging packages, and an Orders, Inventory, and Payments reference system.
+
+## What is available
+
+The foundation targets .NET 10 LTS. `MicroWeave.Core` provides `IUseCase<TRequest, TResponse>`, `Result`, `Result<T>`, and typed errors. Orders, Inventory, and Payments each have Domain, Application, Infrastructure, and API projects with independent PostgreSQL migrations. Aspire AppHost starts all three APIs, their databases, and a RabbitMQ broker for local development. See [running the sample with Aspire](samples/README.md#run-with-aspire). The architecture tests check Core's compiled dependencies and the declared project references between areas and service layers.
+
+The [template design](templates/README.md) and [reference system design](samples/README.md) describe the next stages. See [repository boundaries and package distribution](docs/adr/0001-repository-boundaries.md) for the dependency rules.
+
+## Build and test
+
+Install the .NET SDK selected by `global.json`. The minimum SDK is `10.0.404`, with patch updates allowed within the `10.0.4xx` feature band. Run these commands from the solution root. The first command prepares the local feed used by the sample. `NuGet.Config` maps MicroWeave packages to that feed and other packages to NuGet.org.
+
+```sh
+dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
+dotnet restore MicroWeave.NET.slnx
+dotnet build MicroWeave.NET.slnx --no-restore -c Release
+dotnet test --solution MicroWeave.NET.slnx --no-build --no-restore -c Release
+```
+
+The tests use xUnit with Microsoft.Testing.Platform and FluentAssertions. Start a Docker-compatible runtime for the [PostgreSQL integration tests](samples/README.md#postgresql-integration-tests). The [testing conventions](CONTRIBUTING.md#tests) also apply to the future end-to-end and generated tests. Run `dotnet format MicroWeave.NET.slnx --verify-no-changes` to check formatting.
+
+The solution includes the Aspire AppHost. Install the [Aspire CLI and its bundle](https://aspire.dev/get-started/install-cli/) for local orchestration and the AppHost smoke test. The smoke test checks RabbitMQ health, exercises each API against its migrated database, and queries the dashboard for structured logs and a PostgreSQL trace from Orders.
+
+The test executables also support direct invocation in environments that restrict interprocess communication.
+
+```sh
+dotnet run --project tests/Core/MicroWeave.Core.UnitTests -c Release --no-build --no-restore
+dotnet run --project tests/Core/MicroWeave.Core.ArchitectureTests -c Release --no-build --no-restore
+dotnet run --project tests/Samples/Orders/MicroWeave.Samples.Orders.UnitTests -c Release --no-build --no-restore
+dotnet run --project tests/Samples/Inventory/MicroWeave.Samples.Inventory.UnitTests -c Release --no-build --no-restore
+dotnet run --project tests/Samples/Payments/MicroWeave.Samples.Payments.UnitTests -c Release --no-build --no-restore
+```
+
+For a direct integration run, use the same command with the corresponding `MicroWeave.Samples.<Service>.IntegrationTests` project.
+
+## MassTransit support and licensing
+
+The approved messaging baseline is MassTransit `8.5.12`, distributed under Apache-2.0. Massient states that **support for MassTransit 8 ends on December 31, 2026**. The existing open-source license continues to apply after that date. Upstream fixes and incident support must be treated as unavailable after end of support. Version 9 and later require a MassTransit license.
+
+Before public distribution, the project will review maintained v8 forks and the feasibility of carrying patches or changing the messaging adapter. That review will cover security fixes, licensing, and compatibility with the RabbitMQ and PostgreSQL reliability tests. [Massient licensing FAQ](https://massient.com/) · [ADR 0002](docs/adr/0002-masstransit-support.md)
+
+## License
+
+MicroWeave.NET is licensed under [Apache-2.0](LICENSE). It permits copying, modification, redistribution, and commercial use, subject to the terms of the license. Third-party dependencies retain their own licenses.

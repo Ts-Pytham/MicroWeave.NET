@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../../../samples/Services/Orders/MicroWeave.Samples.Orders.Domain/MicroWeave.Samples.Orders.Domain.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

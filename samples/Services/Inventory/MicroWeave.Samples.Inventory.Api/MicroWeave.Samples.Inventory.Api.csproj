@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../Shared/ApiErrors.cs" Link="ApiErrors.cs" />
+    <Compile Include="../../../Shared/PostgreSqlHosting.cs" Link="PostgreSqlHosting.cs" />
+    <ProjectReference Include="../../../MicroWeave.Samples.ServiceDefaults/MicroWeave.Samples.ServiceDefaults.csproj" />
+    <PackageReference Include="MicroWeave.Core" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <ProjectReference Include="../MicroWeave.Samples.Inventory.Application/MicroWeave.Samples.Inventory.Application.csproj" />
+    <ProjectReference Include="../MicroWeave.Samples.Inventory.Infrastructure/MicroWeave.Samples.Inventory.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
