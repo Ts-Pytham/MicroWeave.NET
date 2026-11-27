@@ -4,7 +4,7 @@ using MicroWeave.Core.Results;
 using MicroWeave.Samples.Contracts.Inventory.V1;
 using MicroWeave.Samples.Inventory.Application.ReleaseInventory;
 
-namespace MicroWeave.Samples.Inventory.Infrastructure;
+namespace MicroWeave.Samples.Inventory.Infrastructure.Messaging;
 
 internal sealed class ReleaseInventoryConsumer(IUseCase<ReleaseInventoryRequest, Result> useCase)
     : IConsumer<ReleaseInventoryV1>

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using MicroWeave.Samples.Inventory.Application;
 using MicroWeave.Samples.Inventory.Infrastructure;
+using MicroWeave.Samples.Inventory.Infrastructure.Persistence;
 using MicroWeave.Samples.Testing;
 using Npgsql;
 using MicroWeave.Samples.Inventory.Application.GetStock;

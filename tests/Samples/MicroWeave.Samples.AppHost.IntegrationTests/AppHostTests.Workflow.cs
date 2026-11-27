@@ -18,15 +18,15 @@ public sealed partial class AppHostTests
 {
     private static async Task VerifyDistributedWorkflowAsync(DistributedApplication app, CancellationToken cancellationToken)
     {
-        using var orders = app.CreateHttpClient("orders");
-        using var inventory = app.CreateHttpClient("inventory");
-        using var payments = app.CreateHttpClient("payments");
+        using var orders = app.CreateHttpClient("gateway");
+        using var inventory = app.CreateHttpClient("gateway");
+        using var payments = app.CreateHttpClient("gateway");
         var productId = Guid.NewGuid();
         using var stock = await inventory.PutAsJsonAsync($"/api/inventory/stock/{productId}", new { Quantity = 8 }, cancellationToken);
         stock.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         var (approved, transient, declined, unavailable) = (
-            await CreateAsync(productId, 10m), await CreateAsync(productId, 17m),
+            await CreateAsync(productId, 10m, replay: true), await CreateAsync(productId, 17m),
             await CreateAsync(productId, 13m), await CreateAsync(Guid.NewGuid(), 10m));
 
         await WaitForOrderAsync(orders, approved, OrderStatus.Confirmed, cancellationToken);
@@ -56,7 +56,7 @@ public sealed partial class AppHostTests
         // Keep Orders down beyond its persisted payment deadline.
         await Task.Delay(TimeSpan.FromSeconds(9), cancellationToken);
         await StartAsync("orders");
-        using var restarted = app.CreateHttpClient("orders");
+        using var restarted = app.CreateHttpClient("gateway");
         var recovered = await WaitForOrderAsync(restarted, timedOut, OrderStatus.Cancelled, cancellationToken);
         recovered.RequiresInventoryRelease.Should().BeFalse();
         recovered.RequiresPaymentCompensation.Should().BeFalse();
@@ -66,32 +66,47 @@ public sealed partial class AppHostTests
         (await ReadStockAsync()).ReservedQuantity.Should().Be(2);
 
         await StopAsync("inventory");
+        await StopAsync("inventory-replica");
         var interrupted = await CreateAsync(productId, 10m, restarted);
         var pending = await WaitForOrderAsync(restarted, interrupted, OrderStatus.CancellationPending, cancellationToken);
         pending.RequiresInventoryRelease.Should().BeTrue();
         await WaitForCompensationRetryAsync(app, interrupted, cancellationToken);
         await StartAsync("inventory");
+        await StartAsync("inventory-replica");
         await WaitForOrderAsync(restarted, interrupted, OrderStatus.Cancelled, cancellationToken);
-        using var restartedInventory = app.CreateHttpClient("inventory");
+        using var restartedInventory = app.CreateHttpClient("gateway");
         var finalStock = await restartedInventory.GetFromJsonAsync<GetStockResponse>(
             $"/api/inventory/stock/{productId}", cancellationToken);
         finalStock!.ReservedQuantity.Should().Be(2);
 
-        async Task<Guid> CreateAsync(Guid product, decimal amount, HttpClient? client = null)
+        async Task<Guid> CreateAsync(Guid product, decimal amount, HttpClient? client = null, bool replay = false)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/orders")
+            var body = new
             {
-                Content = JsonContent.Create(new
-                {
-                    CustomerId = Guid.NewGuid(),
-                    Currency = "USD",
-                    Lines = new[] { new { ProductId = product, Quantity = 1, UnitPrice = amount } }
-                })
+                CustomerId = Guid.NewGuid(),
+                Currency = "USD",
+                Lines = new[] { new { ProductId = product, Quantity = 1, UnitPrice = amount } }
             };
-            request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+            var key = Guid.NewGuid().ToString("N");
+            using var request = CreateRequest();
             using var response = await (client ?? orders).SendAsync(request, cancellationToken);
             response.StatusCode.Should().Be(HttpStatusCode.Created);
+            if (replay)
+            {
+                using var repeatedRequest = CreateRequest();
+                using var repeatedResponse = await (client ?? orders).SendAsync(repeatedRequest, cancellationToken);
+                repeatedResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+                repeatedResponse.Headers.Location.Should().Be(response.Headers.Location);
+            }
+
             return Guid.Parse(response.Headers.Location!.OriginalString.Split('/')[^1]);
+
+            HttpRequestMessage CreateRequest()
+            {
+                var message = new HttpRequestMessage(HttpMethod.Post, "/api/orders") { Content = JsonContent.Create(body) };
+                message.Headers.Add("Idempotency-Key", key);
+                return message;
+            }
         }
 
         async Task<GetPaymentResponse> ReadPaymentAsync(Guid id) =>

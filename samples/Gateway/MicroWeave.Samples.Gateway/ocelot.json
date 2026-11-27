@@ -1,0 +1,97 @@
+{
+  "Routes": [
+    {
+      "ServiceName": "orders",
+      "UpstreamPathTemplate": "/api/orders",
+      "UpstreamHttpMethod": [
+        "POST"
+      ],
+      "DownstreamPathTemplate": "/api/orders"
+    },
+    {
+      "ServiceName": "orders",
+      "UpstreamPathTemplate": "/api/orders/{id}",
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "DownstreamPathTemplate": "/api/orders/{id}"
+    },
+    {
+      "ServiceName": "orders",
+      "UpstreamPathTemplate": "/api/orders/{id}/cancellation",
+      "UpstreamHttpMethod": [
+        "POST"
+      ],
+      "DownstreamPathTemplate": "/api/orders/{id}/cancellation"
+    },
+    {
+      "ServiceName": "orders",
+      "UpstreamPathTemplate": "/api/orders/availability/{productId}",
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "DownstreamPathTemplate": "/api/orders/availability/{productId}"
+    },
+    {
+      "ServiceName": "inventory",
+      "UpstreamPathTemplate": "/api/inventory/stock/{productId}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT"
+      ],
+      "DownstreamPathTemplate": "/api/inventory/stock/{productId}"
+    },
+    {
+      "ServiceName": "inventory",
+      "UpstreamPathTemplate": "/api/inventory/reservations/{orderId}",
+      "UpstreamHttpMethod": [
+        "PUT",
+        "DELETE"
+      ],
+      "DownstreamPathTemplate": "/api/inventory/reservations/{orderId}"
+    },
+    {
+      "ServiceName": "payments",
+      "UpstreamPathTemplate": "/api/payments/{orderId}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "PUT"
+      ],
+      "DownstreamPathTemplate": "/api/payments/{orderId}"
+    },
+    {
+      "ServiceName": "payments",
+      "UpstreamPathTemplate": "/api/payments/{orderId}/outcome",
+      "UpstreamHttpMethod": [
+        "PUT"
+      ],
+      "DownstreamPathTemplate": "/api/payments/{orderId}/outcome"
+    }
+  ],
+  "GlobalConfiguration": {
+    "DownstreamScheme": "http",
+    "ServiceDiscoveryProvider": {
+      "Type": "AspireServiceDiscoveryProvider"
+    },
+    "LoadBalancerOptions": {
+      "Type": "RoundRobin"
+    },
+    "HttpHandlerOptions": {
+      "AllowAutoRedirect": false,
+      "UseCookieContainer": false
+    },
+    "QoSOptions": {
+      "Timeout": 6000,
+      "MinimumThroughput": 3,
+      "BreakDuration": 3000
+    }
+  },
+  "Gateway": {
+    "Services": {
+      "inventory": [
+        "inventory",
+        "inventory-replica"
+      ]
+    }
+  }
+}

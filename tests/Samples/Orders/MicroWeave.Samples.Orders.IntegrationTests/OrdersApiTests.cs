@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MicroWeave.Samples.Orders.Application;
 using MicroWeave.Samples.Orders.Domain;
 using MicroWeave.Samples.Orders.Infrastructure;
+using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 using MicroWeave.Samples.Testing;
 using Npgsql;
 using MicroWeave.Samples.Orders.Application.CreateOrder;

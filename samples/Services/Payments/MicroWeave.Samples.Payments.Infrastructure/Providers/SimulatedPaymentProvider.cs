@@ -1,6 +1,6 @@
 using MicroWeave.Samples.Payments.Application;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Providers;
 
 internal sealed class SimulatedPaymentProvider : IPaymentProvider
 {

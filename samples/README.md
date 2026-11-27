@@ -1,6 +1,6 @@
 # Reference system
 
-The sample implements Orders, Inventory, and Payments as separate APIs with PostgreSQL persistence. Aspire starts the three services and a local RabbitMQ broker. The Orders Saga reserves inventory, processes a simulated payment, and coordinates release and refund when required.
+The sample implements Orders, Inventory, and Payments as separate APIs with PostgreSQL persistence. Aspire starts Ocelot, the three services, and a local RabbitMQ broker. The Orders Saga reserves inventory, processes a simulated payment, and coordinates release and refund when required.
 
 Each domain consumes `MicroWeave.Core` and each Infrastructure project consumes `MicroWeave.Messaging.MassTransit` from the repository's local NuGet feed. See the [build instructions](../README.md#build-and-test) to prepare the feed.
 
@@ -20,15 +20,15 @@ The sample accepts positive monetary amounts with up to two fractional digits an
 
 ## Run with Aspire
 
-Start Docker and install the Aspire CLI 17 bundle. Prepare the local Core package and restore the solution as described in the [build instructions](../README.md#build-and-test). From the repository root, run:
+Start Docker and install the Aspire CLI 17 bundle. Prepare the local packages and restore the solution as described in the [build instructions](../README.md#build-and-test). From the repository root, run:
 
 ```sh
 dotnet run --project samples/AppHost/MicroWeave.Samples.AppHost
 ```
 
-Open the dashboard URL printed in the terminal. The dashboard lists the three migration jobs, the API health states, their dynamic HTTP endpoints, and the RabbitMQ health state. The AppHost creates the three databases in one disposable PostgreSQL container. Each API starts after its corresponding migration job succeeds. Use the API resource links to send a request, then inspect Structured Logs, Traces, or Metrics and filter by the service. ServiceDefaults configures OTLP export for structured logs, runtime metrics, and HTTP and PostgreSQL telemetry. Runtime metrics can take one export interval to appear.
+Open the dashboard URL printed in the terminal. Send requests to the dynamic HTTP endpoint of the `gateway` resource. Aspire lists the gateway, three migration jobs, both Inventory instances, the other APIs, and RabbitMQ. The AppHost creates the three databases in one disposable PostgreSQL container. Each API instance starts after its corresponding migration job succeeds. ServiceDefaults configures OTLP export for structured logs, runtime metrics, and HTTP and PostgreSQL telemetry. Inspect Structured Logs or Traces after sending a request.
 
-Use `/alive` to check process liveness and `/health` to check readiness, including access to the service's database. The local dashboard launch profile uses loopback HTTP and keeps the dashboard sign-in token. See the [Aspire orchestration decision](../docs/adr/0005-aspire-orchestration.md).
+Use `/alive` to check process liveness and `/health` to check readiness. The service health endpoints check PostgreSQL and RabbitMQ. The gateway checks destination configuration. The local dashboard launch profile uses loopback HTTP and keeps the dashboard sign-in token. See the [Aspire orchestration decision](../docs/adr/0005-aspire-orchestration.md).
 
 ## Run the reference services
 
@@ -48,9 +48,15 @@ Repeat with `Inventory` and `Payments`, using a separate `ASPNETCORE_URLS` value
 
 | Service | HTTP operations |
 | --- | --- |
-| Orders | `POST /api/orders` creates an order and requires the `Idempotency-Key` header. `GET /api/orders/{id}` returns its state. `POST /api/orders/{id}/cancellation` records a cancellation request. |
+| Orders | `POST /api/orders` creates an order and requires the `Idempotency-Key` header. `GET /api/orders/{id}` returns its state. `POST /api/orders/{id}/cancellation` records a cancellation request. `GET /api/orders/availability/{productId}` reads current availability from Inventory. |
 | Inventory | `PUT /api/inventory/stock/{productId}` registers stock and `GET` on the same path reads availability. `PUT` and `DELETE /api/inventory/reservations/{orderId}` reserve and release stock. |
 | Payments | `PUT /api/payments/{orderId}` registers payment terms and `GET` on the same path reads the result. `PUT /api/payments/{orderId}/outcome` records an observed charge, decline, no-charge outcome, or refund. |
+
+## Gateway and HTTP resilience
+
+Ocelot routes the listed HTTP operations to the addresses injected by Aspire. It uses Round Robin across `inventory` and `inventory-replica`. The gateway returns `X-Correlation-Id` and applies a per-IP request quota, timeout, and circuit breaker. The Orders availability query has its own bounded Polly retries for the internal read. See the [gateway decision](../docs/adr/0008-gateway-and-http-resilience.md).
+
+For a standalone Gateway, supply `services__orders__http__0`, `services__inventory__http__0`, and `services__payments__http__0` with the respective base HTTP URLs. Set `services__inventory-replica__http__0` to add the second instance. Set the Inventory address in the standalone Orders process as well to enable the availability query. The gateway quota can be adjusted with `Gateway__RequestsPerWindow` and `Gateway__RateLimitWindow`.
 
 ## Messaging
 
@@ -98,4 +104,3 @@ The integration projects start PostgreSQL 17.12 and RabbitMQ 4.4 through Testcon
 
 - Accept cancellation during order processing and keep it pending until the required release or refund is confirmed. Treat a confirmed order as terminal in the first version.
 - Apply short, bounded retries for transient messaging failures. Evaluate durable redelivery using RabbitMQ quorum queues or a persistent scheduler, including restart tests for the selected approach. Keep saga deadlines explicit and persist their outcome.
-- Resolve Aspire-managed service endpoints through an explicit Ocelot provider. Verify discovery with dynamic ports and demonstrate that two actual service replicas receive traffic.

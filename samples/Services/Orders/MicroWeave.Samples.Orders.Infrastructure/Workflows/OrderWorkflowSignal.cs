@@ -1,4 +1,4 @@
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Workflows;
 
 internal enum OrderWorkflowSignal
 {

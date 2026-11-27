@@ -5,6 +5,8 @@ using MicroWeave.Samples.ServiceDefaults;
 using MicroWeave.Samples.Http;
 using MicroWeave.Samples.Payments.Application;
 using MicroWeave.Samples.Payments.Infrastructure;
+using MicroWeave.Samples.Payments.Infrastructure.Messaging;
+using MicroWeave.Samples.Payments.Infrastructure.Persistence;
 using MicroWeave.Samples.Payments.Application.GetPayment;
 using MicroWeave.Samples.Payments.Application.RecordPaymentOutcome;
 using MicroWeave.Samples.Payments.Application.RegisterPayment;

@@ -6,7 +6,7 @@ using MicroWeave.Samples.Inventory.Domain;
 using Npgsql;
 using MicroWeave.Samples.Inventory.Application.GetStock;
 
-namespace MicroWeave.Samples.Inventory.Infrastructure;
+namespace MicroWeave.Samples.Inventory.Infrastructure.Persistence;
 
 internal sealed class PostgreSqlInventoryStore(InventoryDbContext database) : IInventoryStore
 {

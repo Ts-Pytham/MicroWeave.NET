@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/samples/Hosting/">
     <Project Path="samples/AppHost/MicroWeave.Samples.AppHost/MicroWeave.Samples.AppHost.csproj" />
+    <Project Path="samples/Gateway/MicroWeave.Samples.Gateway/MicroWeave.Samples.Gateway.csproj" />
     <Project Path="samples/MicroWeave.Samples.ServiceDefaults/MicroWeave.Samples.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/samples/Services/Orders/">

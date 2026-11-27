@@ -4,8 +4,9 @@ using Microsoft.Extensions.Logging;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Payments.Application;
 using MicroWeave.Samples.Payments.Domain;
+using MicroWeave.Samples.Payments.Infrastructure.Persistence;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Workflows;
 
 internal sealed class PaymentWorkflow(PaymentsDbContext database, IPaymentProvider provider, ILogger<PaymentWorkflow> logger)
 {

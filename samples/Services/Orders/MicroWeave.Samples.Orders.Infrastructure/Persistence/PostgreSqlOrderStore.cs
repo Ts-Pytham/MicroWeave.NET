@@ -7,7 +7,7 @@ using MicroWeave.Samples.Orders.Domain;
 using Npgsql;
 using MicroWeave.Samples.Orders.Application.GetOrder;
 
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Persistence;
 
 internal sealed class PostgreSqlOrderStore(OrdersDbContext database, IIntegrationEventPublisher publisher) : IOrderStore
 {

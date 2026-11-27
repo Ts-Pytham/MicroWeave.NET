@@ -5,7 +5,7 @@ using MicroWeave.Samples.Payments.Domain;
 using Npgsql;
 using MicroWeave.Samples.Payments.Application.GetPayment;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Persistence;
 
 internal sealed class PostgreSqlPaymentStore(PaymentsDbContext database) : IPaymentStore
 {

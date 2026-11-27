@@ -2,8 +2,9 @@ using MassTransit;
 using MicroWeave.Samples.Contracts.Inventory.V1;
 using MicroWeave.Samples.Contracts.Orders.V1;
 using MicroWeave.Samples.Contracts.Payments.V1;
+using MicroWeave.Samples.Orders.Infrastructure.Workflows;
 
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Messaging;
 
 internal sealed class OrderWorkflowConsumer(OrderWorkflowCoordinator coordinator) :
     IConsumer<OrderCreatedV1>,

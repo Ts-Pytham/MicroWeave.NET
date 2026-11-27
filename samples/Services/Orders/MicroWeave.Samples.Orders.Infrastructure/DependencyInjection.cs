@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MicroWeave.Samples.Orders.Application;
+using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 
 namespace MicroWeave.Samples.Orders.Infrastructure;
 

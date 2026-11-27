@@ -1,7 +1,8 @@
 using MassTransit;
 using MicroWeave.Samples.Contracts.Payments.V1;
+using MicroWeave.Samples.Payments.Infrastructure.Workflows;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Messaging;
 
 internal sealed class ProcessPaymentConsumer(PaymentWorkflow workflow) : IConsumer<ProcessPaymentV1>
 {

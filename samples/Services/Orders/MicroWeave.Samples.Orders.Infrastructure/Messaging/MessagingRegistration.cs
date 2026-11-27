@@ -3,8 +3,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Contracts;
+using MicroWeave.Samples.Orders.Infrastructure.Persistence;
+using MicroWeave.Samples.Orders.Infrastructure.Workflows;
 
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Messaging;
 
 public static class MessagingRegistration
 {

@@ -4,8 +4,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Contracts;
 using MicroWeave.Samples.Payments.Application;
+using MicroWeave.Samples.Payments.Infrastructure.Persistence;
+using MicroWeave.Samples.Payments.Infrastructure.Providers;
+using MicroWeave.Samples.Payments.Infrastructure.Workflows;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Messaging;
 
 public static class MessagingRegistration
 {

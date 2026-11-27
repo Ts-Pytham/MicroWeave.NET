@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace MicroWeave.Samples.Inventory.Infrastructure.Migrations;
+namespace MicroWeave.Samples.Inventory.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
 public partial class AddMessagingOutbox : Migration

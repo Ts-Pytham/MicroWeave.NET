@@ -5,6 +5,8 @@ using MicroWeave.Samples.ServiceDefaults;
 using MicroWeave.Samples.Http;
 using MicroWeave.Samples.Inventory.Application;
 using MicroWeave.Samples.Inventory.Infrastructure;
+using MicroWeave.Samples.Inventory.Infrastructure.Messaging;
+using MicroWeave.Samples.Inventory.Infrastructure.Persistence;
 using MicroWeave.Samples.Inventory.Application.GetStock;
 using MicroWeave.Samples.Inventory.Application.RegisterStock;
 using MicroWeave.Samples.Inventory.Application.ReleaseInventory;
@@ -33,6 +35,9 @@ if (app.Environment.IsDevelopment())
 }
 
 var inventory = app.MapGroup("/api/inventory");
+var stockReadInstance = app.Configuration.GetValue("Inventory:IncludeInstanceHeader", app.Environment.IsDevelopment())
+    ? Guid.NewGuid().ToString("N")
+    : null;
 
 inventory.MapPut("/stock/{productId:guid}", async (
     Guid productId, RegisterStockBody body, IUseCase<RegisterStockRequest, Result> register, CancellationToken cancellationToken) =>
@@ -43,8 +48,14 @@ inventory.MapPut("/stock/{productId:guid}", async (
     .ProducesProblem(StatusCodes.Status409Conflict);
 
 inventory.MapGet("/stock/{productId:guid}", async (
-    Guid productId, IUseCase<GetStockRequest, Result<GetStockResponse>> get, CancellationToken cancellationToken) =>
+    Guid productId, HttpContext context, IUseCase<GetStockRequest, Result<GetStockResponse>> get,
+    CancellationToken cancellationToken) =>
 {
+    if (stockReadInstance is not null)
+    {
+        context.Response.Headers["X-Inventory-Instance"] = stockReadInstance;
+    }
+
     var result = await get.ExecuteAsync(new GetStockRequest(productId), cancellationToken);
     return result.IsSuccess ? Results.Ok(result.Value) : result.Error.ToProblem();
 }).Produces<GetStockResponse>().ProducesProblem(StatusCodes.Status404NotFound);

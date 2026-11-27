@@ -4,8 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Workflows;
 
 internal sealed class OrderWorkflowDeadlineWorker(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<OrderWorkflowDeadlineWorker> logger) : BackgroundService

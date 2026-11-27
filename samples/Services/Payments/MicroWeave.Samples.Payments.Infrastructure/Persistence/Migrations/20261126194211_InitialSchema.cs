@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace MicroWeave.Samples.Payments.Infrastructure.Migrations;
+namespace MicroWeave.Samples.Payments.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
 public partial class InitialSchema : Migration

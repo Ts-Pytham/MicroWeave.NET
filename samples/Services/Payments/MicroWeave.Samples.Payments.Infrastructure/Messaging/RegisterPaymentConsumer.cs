@@ -4,7 +4,7 @@ using MicroWeave.Core.Results;
 using MicroWeave.Samples.Contracts.Payments.V1;
 using MicroWeave.Samples.Payments.Application.RegisterPayment;
 
-namespace MicroWeave.Samples.Payments.Infrastructure;
+namespace MicroWeave.Samples.Payments.Infrastructure.Messaging;
 
 internal sealed class RegisterPaymentConsumer(IUseCase<RegisterPaymentRequest, Result> useCase)
     : IConsumer<RegisterPaymentV1>

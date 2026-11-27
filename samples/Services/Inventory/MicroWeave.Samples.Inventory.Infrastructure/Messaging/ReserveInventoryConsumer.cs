@@ -4,7 +4,7 @@ using MicroWeave.Core.Results;
 using MicroWeave.Samples.Contracts.Inventory.V1;
 using MicroWeave.Samples.Inventory.Application.ReserveInventory;
 
-namespace MicroWeave.Samples.Inventory.Infrastructure;
+namespace MicroWeave.Samples.Inventory.Infrastructure.Messaging;
 
 internal sealed class ReserveInventoryConsumer(IUseCase<ReserveInventoryRequest, Result> useCase)
     : IConsumer<ReserveInventoryV1>

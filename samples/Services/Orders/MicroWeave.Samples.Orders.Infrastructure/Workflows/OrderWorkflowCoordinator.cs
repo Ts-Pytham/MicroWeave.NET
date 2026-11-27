@@ -7,8 +7,9 @@ using MicroWeave.Samples.Contracts;
 using MicroWeave.Samples.Contracts.Inventory.V1;
 using MicroWeave.Samples.Contracts.Payments.V1;
 using MicroWeave.Samples.Orders.Domain;
+using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 
-namespace MicroWeave.Samples.Orders.Infrastructure;
+namespace MicroWeave.Samples.Orders.Infrastructure.Workflows;
 
 internal sealed class OrderWorkflowCoordinator(
     OrdersDbContext database, TimeProvider clock, IOptions<OrderWorkflowOptions> options,
@@ -16,7 +17,11 @@ internal sealed class OrderWorkflowCoordinator(
 {
     private const int MaxCompensationAttempts = 5;
 
-    public async Task AdvanceAsync(Guid id, OrderWorkflowSignal signal, bool succeeded, ISendEndpointProvider sender,
+    public async Task AdvanceAsync(
+        Guid id,
+        OrderWorkflowSignal signal,
+        bool succeeded,
+        ISendEndpointProvider sender,
         CancellationToken cancellationToken)
     {
         // All workflow deliveries for this order serialize on its aggregate row.
