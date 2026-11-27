@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using MicroWeave.Samples.Orders.Infrastructure.Persistence;
+using Npgsql;
 
 namespace MicroWeave.Samples.Orders.Infrastructure.Workflows;
 

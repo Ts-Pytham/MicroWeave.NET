@@ -1,6 +1,6 @@
 using MicroWeave.Core.Results;
-using MicroWeave.Samples.Inventory.Domain;
 using MicroWeave.Samples.Inventory.Application.GetStock;
+using MicroWeave.Samples.Inventory.Domain;
 
 namespace MicroWeave.Samples.Inventory.Application;
 

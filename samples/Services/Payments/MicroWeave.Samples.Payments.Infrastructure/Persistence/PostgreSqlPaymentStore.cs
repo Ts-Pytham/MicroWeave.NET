@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Payments.Application;
+using MicroWeave.Samples.Payments.Application.GetPayment;
 using MicroWeave.Samples.Payments.Domain;
 using Npgsql;
-using MicroWeave.Samples.Payments.Application.GetPayment;
 
 namespace MicroWeave.Samples.Payments.Infrastructure.Persistence;
 

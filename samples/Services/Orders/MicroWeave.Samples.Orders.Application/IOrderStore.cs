@@ -1,6 +1,6 @@
 using MicroWeave.Core.Results;
-using MicroWeave.Samples.Orders.Domain;
 using MicroWeave.Samples.Orders.Application.GetOrder;
+using MicroWeave.Samples.Orders.Domain;
 
 namespace MicroWeave.Samples.Orders.Application;
 

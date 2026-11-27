@@ -100,6 +100,8 @@ On cancellation or deadline expiry, Orders requests release and compensates any 
 
 The integration projects start PostgreSQL 17.12 and RabbitMQ 4.4 through Testcontainers, migrate fresh databases, and exercise the APIs with WebApplicationFactory. The fixtures provide isolated connection strings and dispose of the containers. The messaging tests send and receive messages on the real broker and inspect the committed database state.
 
+The Aspire integration test drives the Saga through Ocelot and covers retries, idempotency, cancellation, and recovery after restarts. The [runtime image smoke test](../docs/operations.md#runtime-images) validates the Linux images against fresh infrastructure.
+
 ## Accepted design decisions
 
 - Accept cancellation during order processing and keep it pending until the required release or refund is confirmed. Treat a confirmed order as terminal in the first version.

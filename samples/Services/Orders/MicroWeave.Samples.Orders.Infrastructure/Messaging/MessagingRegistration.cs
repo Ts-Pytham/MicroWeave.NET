@@ -1,6 +1,6 @@
 using MassTransit;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Contracts;
 using MicroWeave.Samples.Orders.Infrastructure.Persistence;

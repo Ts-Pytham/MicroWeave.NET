@@ -2,7 +2,7 @@
 
 ## Tests
 
-Follow the [build and test instructions](README.md#build-and-test) to prepare the local Core package and run the solution.
+Follow the [build and test instructions](README.md#build-and-test) to prepare the local packages and run the solution. The [operations guide](docs/operations.md) shows how to reproduce CI reporting and run the published-image test.
 
 Use xUnit to define and run tests, and FluentAssertions for assertions. This applies to unit, integration, architecture, end-to-end, and template tests, including the tests delivered in generated projects. Add a `PackageReference` to `FluentAssertions` in each test project and manage its version centrally. Generated solutions will define the version in their own `Directory.Packages.props`.
 

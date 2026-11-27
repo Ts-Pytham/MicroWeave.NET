@@ -4,8 +4,8 @@ using MicroWeave.Core.Application;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Orders.Application.CancelOrder;
 using MicroWeave.Samples.Orders.Application.CreateOrder;
-using MicroWeave.Samples.Orders.Application.GetOrder;
 using MicroWeave.Samples.Orders.Application.GetInventoryAvailability;
+using MicroWeave.Samples.Orders.Application.GetOrder;
 
 namespace MicroWeave.Samples.Orders.Application;
 

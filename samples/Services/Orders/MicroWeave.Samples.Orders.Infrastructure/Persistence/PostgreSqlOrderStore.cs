@@ -3,9 +3,9 @@ using MicroWeave.Core.Results;
 using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Contracts.Orders.V1;
 using MicroWeave.Samples.Orders.Application;
+using MicroWeave.Samples.Orders.Application.GetOrder;
 using MicroWeave.Samples.Orders.Domain;
 using Npgsql;
-using MicroWeave.Samples.Orders.Application.GetOrder;
 
 namespace MicroWeave.Samples.Orders.Infrastructure.Persistence;
 

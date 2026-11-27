@@ -1,0 +1,15 @@
+**
+!global.json
+!NuGet.Config
+!Directory.Build.props
+!Directory.Packages.props
+!src/
+!src/**
+!samples/
+!samples/**
+samples/AppHost/
+**/bin/
+**/obj/
+**/TestResults/
+**/*.csproj.user
+**/appsettings.*.local.json

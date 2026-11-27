@@ -1,18 +1,18 @@
 using MicroWeave.Core.Application;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Hosting;
-using MicroWeave.Samples.ServiceDefaults;
 using MicroWeave.Samples.Http;
 using MicroWeave.Samples.Orders.Application;
+using MicroWeave.Samples.Orders.Application.CancelOrder;
+using MicroWeave.Samples.Orders.Application.CreateOrder;
+using MicroWeave.Samples.Orders.Application.GetInventoryAvailability;
+using MicroWeave.Samples.Orders.Application.GetOrder;
 using MicroWeave.Samples.Orders.Infrastructure;
 using MicroWeave.Samples.Orders.Infrastructure.Messaging;
 using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 using MicroWeave.Samples.Orders.Infrastructure.Providers.Inventory;
 using MicroWeave.Samples.Orders.Infrastructure.Workflows;
-using MicroWeave.Samples.Orders.Application.CancelOrder;
-using MicroWeave.Samples.Orders.Application.CreateOrder;
-using MicroWeave.Samples.Orders.Application.GetOrder;
-using MicroWeave.Samples.Orders.Application.GetInventoryAvailability;
+using MicroWeave.Samples.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();

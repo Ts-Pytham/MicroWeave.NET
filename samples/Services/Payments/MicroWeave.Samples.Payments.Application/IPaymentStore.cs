@@ -1,6 +1,6 @@
 using MicroWeave.Core.Results;
-using MicroWeave.Samples.Payments.Domain;
 using MicroWeave.Samples.Payments.Application.GetPayment;
+using MicroWeave.Samples.Payments.Domain;
 
 namespace MicroWeave.Samples.Payments.Application;
 

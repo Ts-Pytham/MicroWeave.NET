@@ -2,9 +2,9 @@ using System.Buffers.Binary;
 using Microsoft.EntityFrameworkCore;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Inventory.Application;
+using MicroWeave.Samples.Inventory.Application.GetStock;
 using MicroWeave.Samples.Inventory.Domain;
 using Npgsql;
-using MicroWeave.Samples.Inventory.Application.GetStock;
 
 namespace MicroWeave.Samples.Inventory.Infrastructure.Persistence;
 

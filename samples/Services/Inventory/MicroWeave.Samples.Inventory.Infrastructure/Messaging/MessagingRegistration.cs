@@ -1,7 +1,7 @@
 using MassTransit;
-using MicroWeave.Samples.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 using MicroWeave.Messaging.MassTransit;
+using MicroWeave.Samples.Contracts;
 using MicroWeave.Samples.Inventory.Infrastructure.Persistence;
 
 namespace MicroWeave.Samples.Inventory.Infrastructure.Messaging;

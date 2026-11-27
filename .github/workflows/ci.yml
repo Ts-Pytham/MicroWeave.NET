@@ -1,0 +1,76 @@
+name: Sample CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  verify:
+    name: Build, audit, and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Verify Docker
+        run: docker info --format '{{.ServerVersion}}'
+      - name: Pack local dependencies
+        run: |
+          mkdir -p artifacts/packages
+          dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
+          dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
+      - name: Restore and audit dependencies
+        run: |
+          dotnet restore MicroWeave.NET.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all
+          dotnet package list --project MicroWeave.NET.slnx --include-transitive --vulnerable --format json --no-restore > artifacts/nuget-audit.json
+      - name: Check formatting
+        run: dotnet format MicroWeave.NET.slnx --no-restore --verify-no-changes
+      - name: Build with analyzers
+        run: dotnet build MicroWeave.NET.slnx -c Release --no-restore
+      - name: Run unit, integration, and Aspire end-to-end tests
+        run: >
+          dotnet test --solution MicroWeave.NET.slnx -c Release --no-build --no-restore
+          --max-parallel-test-modules 2
+          --results-directory artifacts/test-results --results-directory-layout per-module -- --report-trx
+      - name: Collect unit test coverage
+        run: >
+          dotnet test --test-modules 'tests/**/bin/Release/net10.0/*UnitTests.dll'
+          --results-directory artifacts/coverage --results-directory-layout per-module --
+          --coverlet --coverlet-output-format cobertura --coverlet-include '[MicroWeave*]*'
+      - name: Build Linux images
+        run: |
+          for target in gateway orders inventory payments; do
+            docker build --target "$target" --tag "microweave/$target:ci" .
+          done
+      - name: Run container smoke test
+        shell: pwsh
+        run: ./eng/Test-SampleImages.ps1 -ImageTag ci
+      - name: Upload audit and test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: sample-test-reports
+          path: |
+            artifacts/nuget-audit.json
+            artifacts/test-results/**/*.trx
+            artifacts/coverage/**/coverage*.xml
+            artifacts/image-test-results/**/*.trx
+          if-no-files-found: warn
+
