@@ -12,6 +12,8 @@ Set a six-second downstream timeout and a circuit breaker that opens for three s
 
 The gateway accepts a single nonempty GUID in `X-Correlation-Id` or generates a value. It forwards and returns that ID and records it in its log scope. OpenTelemetry propagates the W3C trace independently.
 
+The sample and generated gateways consume `MicroWeave.Gateway` for HTTP correlation, Aspire service discovery, and the readiness check that verifies every configured route has at least one destination. Each host still defines its own routes, selects its readiness tag, and configures its middleware pipeline.
+
 Orders exposes a separate availability query and calls Inventory through a typed `HttpClient` using Aspire's service discovery. Its Polly pipeline uses one-second attempts, a four-second total budget and up to two exponential retries with jitter. The pipeline includes a circuit breaker and disables retries for unsafe HTTP methods. An unavailable dependency becomes a `503`, while missing stock remains a `404`.
 
 ## Alternatives

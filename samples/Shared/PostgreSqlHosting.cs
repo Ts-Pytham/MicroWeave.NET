@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using MicroWeave.Samples.ServiceDefaults;
+using MicroWeave.ServiceDefaults;
 
 namespace MicroWeave.Samples.Hosting;
 

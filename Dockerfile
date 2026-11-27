@@ -6,7 +6,9 @@ COPY global.json Directory.Build.props Directory.Packages.props NuGet.Config ./
 COPY src/ src/
 RUN mkdir -p artifacts/packages \
     && dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages \
-    && dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
+    && dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages \
+    && dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages \
+    && dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
 
 COPY samples/ samples/
 

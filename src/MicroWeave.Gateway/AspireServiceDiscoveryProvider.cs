@@ -1,9 +1,10 @@
+using Microsoft.Extensions.Configuration;
 using Ocelot.ServiceDiscovery.Providers;
 using Ocelot.Values;
 
-namespace MicroWeave.Samples.Gateway;
+namespace MicroWeave.Gateway;
 
-internal sealed class AspireServiceDiscoveryProvider(IConfiguration configuration, string serviceName)
+public sealed class AspireServiceDiscoveryProvider(IConfiguration configuration, string serviceName)
     : IServiceDiscoveryProvider
 {
     public Task<List<Service>> GetAsync() => Task.FromResult(ReadServices(configuration, serviceName));

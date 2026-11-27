@@ -6,7 +6,7 @@
   <ItemGroup>
     <Compile Include="../../../Shared/ApiErrors.cs" Link="ApiErrors.cs" />
     <Compile Include="../../../Shared/PostgreSqlHosting.cs" Link="PostgreSqlHosting.cs" />
-    <ProjectReference Include="../../../MicroWeave.Samples.ServiceDefaults/MicroWeave.Samples.ServiceDefaults.csproj" />
+    <PackageReference Include="MicroWeave.ServiceDefaults" />
     <PackageReference Include="MicroWeave.Core" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />

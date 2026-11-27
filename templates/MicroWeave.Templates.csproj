@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>MicroWeave.Templates</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Generate a MicroWeave .NET system or service.</Description>
+    <PackageType>Template</PackageType>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <TemplateOutputExcludes>content/**/bin/**;content/**/obj/**;content/**/TestResults/**</TemplateOutputExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="content/system/**/*" Exclude="$(TemplateOutputExcludes)" Pack="true" PackagePath="content/system/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="content/shared/**/*" Exclude="$(TemplateOutputExcludes)" Pack="true" PackagePath="content/system/;content/service/" />
+    <None Include="content/service/**/*" Exclude="$(TemplateOutputExcludes)" Pack="true" PackagePath="content/service/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="content/service/services/**/*" Exclude="$(TemplateOutputExcludes)" Pack="true" PackagePath="content/system/services/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="content/standalone/**/*" Exclude="$(TemplateOutputExcludes)" Pack="true" PackagePath="content/service/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="IncludeTemplateDependencies" BeforeTargets="_GetPackageFiles">
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)content/shared/Directory.Packages.props"
+             Query="/Project/ItemGroup/PackageVersion[@Include='MicroWeave.Core']/@Version">
+      <Output TaskParameter="Result" PropertyName="_TemplateCoreVersion" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)content/shared/Directory.Packages.props"
+             Query="/Project/ItemGroup/PackageVersion[@Include='MicroWeave.Messaging.MassTransit']/@Version">
+      <Output TaskParameter="Result" PropertyName="_TemplateMessagingVersion" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)content/shared/Directory.Packages.props"
+             Query="/Project/ItemGroup/PackageVersion[@Include='MicroWeave.ServiceDefaults']/@Version">
+      <Output TaskParameter="Result" PropertyName="_TemplateServiceDefaultsVersion" />
+    </XmlPeek>
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)content/shared/Directory.Packages.props"
+             Query="/Project/ItemGroup/PackageVersion[@Include='MicroWeave.Gateway']/@Version">
+      <Output TaskParameter="Result" PropertyName="_TemplateGatewayVersion" />
+    </XmlPeek>
+    <ItemGroup>
+      <_TemplateDependency Include="$(MSBuildThisFileDirectory)../artifacts/packages/MicroWeave.Core.$(_TemplateCoreVersion).nupkg" />
+      <_TemplateDependency Include="$(MSBuildThisFileDirectory)../artifacts/packages/MicroWeave.Messaging.MassTransit.$(_TemplateMessagingVersion).nupkg" />
+      <_TemplateDependency Include="$(MSBuildThisFileDirectory)../artifacts/packages/MicroWeave.ServiceDefaults.$(_TemplateServiceDefaultsVersion).nupkg" />
+      <None Include="@(_TemplateDependency)" Pack="true" PackagePath="content/system/packages/;content/service/packages/" />
+      <_TemplateGatewayDependency Include="$(MSBuildThisFileDirectory)../artifacts/packages/MicroWeave.Gateway.$(_TemplateGatewayVersion).nupkg" />
+      <None Include="@(_TemplateGatewayDependency)" Pack="true" PackagePath="content/system/packages/" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_TemplateDependency.Identity)')"
+           Text="Pack the MicroWeave runtime packages into artifacts/packages first. Missing: %(_TemplateDependency.Filename)%(_TemplateDependency.Extension)." />
+    <Error Condition="!Exists('%(_TemplateGatewayDependency.Identity)')"
+           Text="Pack MicroWeave.Gateway into artifacts/packages first. Missing: %(_TemplateGatewayDependency.Filename)%(_TemplateGatewayDependency.Extension)." />
+  </Target>
+</Project>

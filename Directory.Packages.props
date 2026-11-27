@@ -16,6 +16,8 @@
     <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" />
     <PackageVersion Include="MicroWeave.Core" Version="0.1.0" />
     <PackageVersion Include="MicroWeave.Messaging.MassTransit" Version="0.1.0" />
+    <PackageVersion Include="MicroWeave.Gateway" Version="0.1.0" />
+    <PackageVersion Include="MicroWeave.ServiceDefaults" Version="0.1.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />

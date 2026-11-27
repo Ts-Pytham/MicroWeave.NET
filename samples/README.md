@@ -26,7 +26,7 @@ Start Docker and install the Aspire CLI 17 bundle. Prepare the local packages an
 dotnet run --project samples/AppHost/MicroWeave.Samples.AppHost
 ```
 
-Open the dashboard URL printed in the terminal. Send requests to the dynamic HTTP endpoint of the `gateway` resource. Aspire lists the gateway, three migration jobs, both Inventory instances, the other APIs, and RabbitMQ. The AppHost creates the three databases in one disposable PostgreSQL container. Each API instance starts after its corresponding migration job succeeds. ServiceDefaults configures OTLP export for structured logs, runtime metrics, and HTTP and PostgreSQL telemetry. Inspect Structured Logs or Traces after sending a request.
+Open the dashboard URL printed in the terminal. Send requests to the dynamic HTTP endpoint of the `gateway` resource. Aspire lists the gateway, three migration jobs, both Inventory instances, the other APIs, and RabbitMQ. The AppHost creates the three databases in one disposable PostgreSQL container. Each API instance starts after its corresponding migration job succeeds. The Gateway and APIs restore `MicroWeave.ServiceDefaults` from the same package that ships with the templates. It configures OTLP export for structured logs, runtime metrics, and HTTP and PostgreSQL telemetry. Inspect Structured Logs or Traces after sending a request.
 
 Use `/alive` to check process liveness and `/health` to check readiness. The service health endpoints check PostgreSQL and RabbitMQ. The gateway checks destination configuration. The local dashboard launch profile uses loopback HTTP and keeps the dashboard sign-in token. See the [Aspire orchestration decision](../docs/adr/0005-aspire-orchestration.md).
 

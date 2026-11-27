@@ -1,15 +1,23 @@
 <Solution>
+  <Folder Name="/templates/">
+    <Project Path="templates/MicroWeave.Templates.csproj" />
+  </Folder>
+  <Folder Name="/tests/Templates/">
+    <Project Path="tests/Templates/MicroWeave.Templates.IntegrationTests/MicroWeave.Templates.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/MicroWeave.Core/MicroWeave.Core.csproj" />
     <Project Path="src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj" />
+    <Project Path="src/MicroWeave.Gateway/MicroWeave.Gateway.csproj" />
+    <Project Path="src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/samples/" />
   <Folder Name="/samples/Contracts/">
     <Project Path="samples/Contracts/MicroWeave.Samples.Contracts/MicroWeave.Samples.Contracts.csproj" />
   </Folder>
   <Folder Name="/samples/Hosting/">
     <Project Path="samples/AppHost/MicroWeave.Samples.AppHost/MicroWeave.Samples.AppHost.csproj" />
     <Project Path="samples/Gateway/MicroWeave.Samples.Gateway/MicroWeave.Samples.Gateway.csproj" />
-    <Project Path="samples/MicroWeave.Samples.ServiceDefaults/MicroWeave.Samples.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/samples/Services/Orders/">
     <Project Path="samples/Services/Orders/MicroWeave.Samples.Orders.Api/MicroWeave.Samples.Orders.Api.csproj" />
@@ -17,6 +25,7 @@
     <Project Path="samples/Services/Orders/MicroWeave.Samples.Orders.Domain/MicroWeave.Samples.Orders.Domain.csproj" />
     <Project Path="samples/Services/Orders/MicroWeave.Samples.Orders.Infrastructure/MicroWeave.Samples.Orders.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/samples/Services/" />
   <Folder Name="/samples/Services/Inventory/">
     <Project Path="samples/Services/Inventory/MicroWeave.Samples.Inventory.Api/MicroWeave.Samples.Inventory.Api.csproj" />
     <Project Path="samples/Services/Inventory/MicroWeave.Samples.Inventory.Application/MicroWeave.Samples.Inventory.Application.csproj" />
@@ -29,10 +38,20 @@
     <Project Path="samples/Services/Payments/MicroWeave.Samples.Payments.Domain/MicroWeave.Samples.Payments.Domain.csproj" />
     <Project Path="samples/Services/Payments/MicroWeave.Samples.Payments.Infrastructure/MicroWeave.Samples.Payments.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/templates/content/" />
+  <Folder Name="/templates/content/system/" />
+  <Folder Name="/templates/content/system/Gateway/">
+    <Project Path="templates/content/system/Gateway/BlueprintSystem.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
   <Folder Name="/tests/Core/">
     <Project Path="tests/Core/MicroWeave.Core.ArchitectureTests/MicroWeave.Core.ArchitectureTests.csproj" />
     <Project Path="tests/Core/MicroWeave.Core.UnitTests/MicroWeave.Core.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tests/Gateway/">
+    <Project Path="tests/Gateway/MicroWeave.Gateway.UnitTests/MicroWeave.Gateway.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Samples/" />
   <Folder Name="/tests/Samples/Hosting/">
     <Project Path="tests/Samples/MicroWeave.Samples.AppHost.IntegrationTests/MicroWeave.Samples.AppHost.IntegrationTests.csproj" />
   </Folder>

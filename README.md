@@ -1,12 +1,12 @@
 # MicroWeave.NET
 
-MicroWeave.NET is an open-source .NET starter kit for distributed systems. The planned product consists of .NET CLI templates for new systems and services, reusable application and messaging packages, and an Orders, Inventory, and Payments reference system.
+MicroWeave.NET is an open-source .NET starter kit for distributed systems. It includes .NET CLI templates, reusable application and messaging packages, and an Orders, Inventory, and Payments reference system.
 
 ## What is available
 
 The foundation targets .NET 10 LTS. `MicroWeave.Core` provides `IUseCase<TRequest, TResponse>`, `Result`, `Result<T>`, and typed errors. Orders, Inventory, and Payments each have Domain, Application, Infrastructure, and API projects with independent PostgreSQL migrations. Aspire AppHost starts Ocelot, the APIs, PostgreSQL, and RabbitMQ for local development. The sample runs a persisted order Saga and balances Inventory traffic across two processes. See [running the sample with Aspire](samples/README.md#run-with-aspire) and [gateway and HTTP resilience](samples/README.md#gateway-and-http-resilience).
 
-See the [architecture diagrams](docs/architecture.md) for service boundaries and message delivery, and the [operations guide](docs/operations.md) for CI, runtime images, and deployment settings. The [template design](templates/README.md) describes the planned CLI templates.
+Generate a full Aspire solution or an independent service with the local template package. [Install and use the templates](templates/README.md). See the [architecture diagrams](docs/architecture.md) for service boundaries and message delivery and the [operations guide](docs/operations.md) for CI and runtime images.
 
 ## Service layers
 
@@ -16,12 +16,14 @@ Group Infrastructure source files by responsibility rather than leaving implemen
 
 ## Build and test
 
-Install the .NET SDK selected by `global.json`. The minimum SDK is `10.0.404`, with patch updates allowed within the `10.0.4xx` feature band. Run these commands from the solution root. The two pack commands prepare the local feed used by the sample. `NuGet.Config` maps MicroWeave packages to that feed and other packages to NuGet.org.
+Install the .NET SDK selected by `global.json`. The minimum SDK is `10.0.404`, with patch updates allowed within the `10.0.4xx` feature band. Run these commands from the solution root. The pack commands prepare the local feed used by the sample. `NuGet.Config` maps MicroWeave packages to that feed and other packages to NuGet.org.
 
 ```sh
 mkdir -p artifacts/packages
 dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
 dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
+dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages
+dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
 dotnet restore MicroWeave.NET.slnx
 dotnet build MicroWeave.NET.slnx --no-restore -c Release
 dotnet test --solution MicroWeave.NET.slnx --no-build --no-restore -c Release
@@ -51,7 +53,7 @@ Before public distribution, the project will review maintained v8 forks and the 
 
 ## Roadmap
 
-The next increment packages `microweave` and `microweave-service`. It will verify generation outside this repository and exercise adding a second service to a generated solution. [Template design](templates/README.md).
+The next increment verifies distribution, package licensing, installation, compatibility, and upgrades before preparing a release.
 
 ## License
 

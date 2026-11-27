@@ -21,7 +21,7 @@ jobs:
   verify:
     name: Build, audit, and test
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,6 +36,8 @@ jobs:
           mkdir -p artifacts/packages
           dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
           dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
+          dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages
+          dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
       - name: Restore and audit dependencies
         run: |
           dotnet restore MicroWeave.NET.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all
@@ -62,6 +64,10 @@ jobs:
       - name: Run container smoke test
         shell: pwsh
         run: ./eng/Test-SampleImages.ps1 -ImageTag ci
+      - name: Validate the template package and generated solutions
+        run: >
+          dotnet test --project tests/Templates/MicroWeave.Templates.IntegrationTests -c Release --no-build --no-restore
+          --results-directory artifacts/template-test-results -- --explicit only --report-trx
       - name: Upload audit and test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v6
@@ -72,5 +78,6 @@ jobs:
             artifacts/test-results/**/*.trx
             artifacts/coverage/**/coverage*.xml
             artifacts/image-test-results/**/*.trx
+            artifacts/template-test-results/**/*.trx
           if-no-files-found: warn
 

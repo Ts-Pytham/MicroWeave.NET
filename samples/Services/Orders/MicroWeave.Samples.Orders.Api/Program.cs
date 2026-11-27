@@ -12,7 +12,7 @@ using MicroWeave.Samples.Orders.Infrastructure.Messaging;
 using MicroWeave.Samples.Orders.Infrastructure.Persistence;
 using MicroWeave.Samples.Orders.Infrastructure.Providers.Inventory;
 using MicroWeave.Samples.Orders.Infrastructure.Workflows;
-using MicroWeave.Samples.ServiceDefaults;
+using MicroWeave.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();

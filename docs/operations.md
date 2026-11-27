@@ -4,9 +4,9 @@ Aspire is the normal development entry point. Use the [sample guide](../samples/
 
 ## Continuous integration
 
-The [GitHub Actions workflow](../.github/workflows/ci.yml) runs for pull requests, pushes to `main`, and manual dispatches. On Ubuntu it packs the two local dependencies, restores the solution with NuGet audit for direct and transitive dependencies, verifies formatting, builds with analyzers, and runs the xUnit and FluentAssertions suite. Compiler and restore warnings are treated as errors by the solution. CI limits the suite to two concurrent test modules to bound Docker startup load. The workflow then builds the four runtime images and runs the explicit published-image test.
+The [GitHub Actions workflow](../.github/workflows/ci.yml) runs for pull requests, pushes to `main`, and manual dispatches. On Ubuntu it packs Core, the MassTransit adapter, ServiceDefaults, and Gateway, restores the solution with NuGet audit for direct and transitive dependencies, verifies formatting, builds with analyzers, and runs the xUnit and FluentAssertions suite. Compiler and restore warnings are treated as errors by the solution. CI limits the suite to two concurrent test modules to bound Docker startup load. The workflow then builds the four runtime images and runs the explicit published-image test.
 
-The `sample-test-reports` artifact collects TRX, per-module Cobertura XML from the unit tests, and the NuGet audit report. Coverage runs separately so the architecture tests can inspect the original assembly references. The Aspire scenarios and the published-image test are reported in TRX. [Coverlet for Microsoft.Testing.Platform](https://www.nuget.org/packages/coverlet.MTP/10.1.1).
+The `sample-test-reports` artifact collects TRX, per-module Cobertura XML from the unit tests, and the NuGet audit report. Coverage runs separately so the architecture tests can inspect the original assembly references. The Aspire scenarios, published-image test, and template verification are reported in TRX. The template check installs the local package and builds and runs both generated solutions in a temporary directory. [Template installation and verification](../templates/README.md) · [Coverlet for Microsoft.Testing.Platform](https://www.nuget.org/packages/coverlet.MTP/10.1.1).
 
 To reproduce the reporting step after a Release build:
 
@@ -21,7 +21,7 @@ dotnet test --test-modules 'tests/**/bin/Release/net10.0/*UnitTests.dll' \
 
 ## Runtime images
 
-Build from the root of the repository. The Dockerfile packs Core and the messaging adapter in a shared SDK stage. Each publish stage produces a separate application, and the runtime stages use the ASP.NET image, port 8080, and the built-in unprivileged user.
+Build from the root of the repository. The Dockerfile packs Core, the messaging adapter, ServiceDefaults, and Gateway in a shared SDK stage. Each publish stage produces a separate application, and the runtime stages use the ASP.NET image, port 8080, and the built-in unprivileged user.
 
 ```sh
 for target in gateway orders inventory payments; do

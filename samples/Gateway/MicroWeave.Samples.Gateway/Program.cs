@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MicroWeave.Samples.Gateway;
-using MicroWeave.Samples.ServiceDefaults;
+using MicroWeave.Gateway;
+using MicroWeave.ServiceDefaults;
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
 using Ocelot.ServiceDiscovery;
@@ -15,15 +14,8 @@ builder.AddServiceDefaults();
 builder.Services.AddSingleton<ServiceDiscoveryFinderDelegate>((services, _, route) =>
     new AspireServiceDiscoveryProvider(services.GetRequiredService<IConfiguration>(), route.ServiceName));
 builder.Services.AddOcelot(builder.Configuration).AddQualityOfService();
-builder.Services.AddHealthChecks().AddCheck("downstream-configuration", () =>
-{
-    var services = builder.Configuration.GetSection("Routes").GetChildren()
-        .Select(route => route["ServiceName"]).OfType<string>().Distinct().ToArray();
-    return services.Length > 0 && services.All(service =>
-        AspireServiceDiscoveryProvider.ReadServices(builder.Configuration, service).Count > 0)
-        ? HealthCheckResult.Healthy()
-        : HealthCheckResult.Unhealthy("A gateway route has no configured downstream address.");
-}, tags: [ServiceDefaultsExtensions.ReadinessTag]);
+builder.Services.AddHealthChecks()
+    .AddAspireServiceDiscoveryReadinessCheck(builder.Configuration, ServiceDefaultsExtensions.ReadinessTag);
 
 var permits = builder.Configuration.GetValue("Gateway:RequestsPerWindow", 240);
 var window = builder.Configuration.GetValue("Gateway:RateLimitWindow", TimeSpan.FromMinutes(1));

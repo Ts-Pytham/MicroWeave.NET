@@ -11,7 +11,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
-namespace MicroWeave.Samples.ServiceDefaults;
+namespace MicroWeave.ServiceDefaults;
 
 public static class ServiceDefaultsExtensions
 {

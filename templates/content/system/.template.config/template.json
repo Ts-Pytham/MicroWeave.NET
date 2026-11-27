@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "MicroWeave.NET",
+  "classifications": [
+    "Microservices",
+    ".NET",
+    "Aspire"
+  ],
+  "preferNameDirectory": true,
+  "identity": "MicroWeave.System.CSharp",
+  "name": "MicroWeave distributed system",
+  "shortName": "microweave",
+  "sourceName": "BlueprintSystem",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "starter": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "Starter"
+      },
+      "replaces": "BlueprintService",
+      "fileRename": "BlueprintService"
+    },
+    "starterRoute": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "starter"
+      },
+      "replaces": "blueprint-service"
+    },
+    "appHostType": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "[^A-Za-z0-9_]",
+            "replacement": "_"
+          }
+        ]
+      },
+      "replaces": "SystemEntryProjectTypeToken"
+    },
+    "dashboardPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "fallback": "15888" },
+      "replaces": "15888"
+    },
+    "otlpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "fallback": "18889" },
+      "replaces": "18889"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "copyOnly": ["packages/*.nupkg"]
+    }
+  ]
+}

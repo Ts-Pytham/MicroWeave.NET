@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "MicroWeave.NET",
+  "classifications": [
+    "Microservices",
+    ".NET",
+    "Aspire"
+  ],
+  "preferNameDirectory": true,
+  "identity": "MicroWeave.Service.CSharp",
+  "name": "MicroWeave service",
+  "shortName": "microweave-service",
+  "sourceName": "BlueprintService",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "layout": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "standalone",
+      "choices": [
+        {
+          "choice": "standalone",
+          "description": "Generate a service with its solution and shared configuration."
+        },
+        {
+          "choice": "integrated",
+          "description": "Generate a module in an existing MicroWeave system."
+        }
+      ]
+    },
+    "routeLower": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lowerCase"
+    },
+    "route": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "routeLower",
+        "steps": [
+          {
+            "regex": "[^a-z0-9]+",
+            "replacement": "-"
+          }
+        ]
+      },
+      "replaces": "blueprint-service"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "copyOnly": ["packages/*.nupkg"],
+      "modifiers": [
+        {
+          "condition": "(layout == \"integrated\")",
+          "exclude": [
+            "BlueprintService.slnx",
+            "README.md",
+            "Directory.Build.props",
+            "Directory.Packages.props",
+            "global.json",
+            "NuGet.Config",
+            ".gitignore",
+            ".editorconfig",
+            ".config/**",
+            "packages/**",
+            "LICENSE"
+          ]
+        }
+      ]
+    }
+  ]
+}

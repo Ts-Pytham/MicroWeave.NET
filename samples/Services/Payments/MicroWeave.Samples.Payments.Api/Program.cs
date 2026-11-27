@@ -9,7 +9,7 @@ using MicroWeave.Samples.Payments.Application.RegisterPayment;
 using MicroWeave.Samples.Payments.Infrastructure;
 using MicroWeave.Samples.Payments.Infrastructure.Messaging;
 using MicroWeave.Samples.Payments.Infrastructure.Persistence;
-using MicroWeave.Samples.ServiceDefaults;
+using MicroWeave.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();

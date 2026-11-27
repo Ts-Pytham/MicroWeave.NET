@@ -10,7 +10,7 @@ using MicroWeave.Samples.Inventory.Application.ReserveInventory;
 using MicroWeave.Samples.Inventory.Infrastructure;
 using MicroWeave.Samples.Inventory.Infrastructure.Messaging;
 using MicroWeave.Samples.Inventory.Infrastructure.Persistence;
-using MicroWeave.Samples.ServiceDefaults;
+using MicroWeave.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();

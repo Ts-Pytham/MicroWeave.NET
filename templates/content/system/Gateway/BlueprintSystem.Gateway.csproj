@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ocelot" />
+    <PackageReference Include="MicroWeave.Gateway" />
+    <PackageReference Include="MicroWeave.ServiceDefaults" />
+    <Content Include="../services.json" Link="services.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

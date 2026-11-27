@@ -4,7 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Ocelot" />
-    <ProjectReference Include="../../MicroWeave.Samples.ServiceDefaults/MicroWeave.Samples.ServiceDefaults.csproj" />
+    <PackageReference Include="MicroWeave.Gateway" />
+    <PackageReference Include="MicroWeave.ServiceDefaults" />
     <Content Update="ocelot.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

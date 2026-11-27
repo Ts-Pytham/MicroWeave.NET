@@ -1,6 +1,9 @@
-namespace MicroWeave.Samples.Gateway;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
-internal sealed class CorrelationMiddleware(RequestDelegate next, ILogger<CorrelationMiddleware> logger)
+namespace MicroWeave.Gateway;
+
+public sealed class CorrelationMiddleware(RequestDelegate next, ILogger<CorrelationMiddleware> logger)
 {
     private const string Header = "X-Correlation-Id";
 

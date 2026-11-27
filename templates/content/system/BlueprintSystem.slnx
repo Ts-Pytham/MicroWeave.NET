@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="AppHost/BlueprintSystem.AppHost.csproj" />
+  <Project Path="Gateway/BlueprintSystem.Gateway.csproj" />
+  <Project Path="SystemTests/BlueprintSystem.SystemTests.csproj" />
+  <Project Path="services/BlueprintService/BlueprintService.Api/BlueprintService.Api.csproj" />
+  <Project Path="services/BlueprintService/BlueprintService.Application/BlueprintService.Application.csproj" />
+  <Project Path="services/BlueprintService/BlueprintService.Domain/BlueprintService.Domain.csproj" />
+  <Project Path="services/BlueprintService/BlueprintService.Infrastructure/BlueprintService.Infrastructure.csproj" />
+  <Project Path="services/BlueprintService/tests/BlueprintService.UnitTests/BlueprintService.UnitTests.csproj" />
+  <Project Path="services/BlueprintService/tests/BlueprintService.IntegrationTests/BlueprintService.IntegrationTests.csproj" />
+  <Project Path="services/BlueprintService/tests/BlueprintService.ArchitectureTests/BlueprintService.ArchitectureTests.csproj" />
+</Solution>
