@@ -5,13 +5,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_nuget:
+        description: Publish the validated packages to NuGet.org
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_nuget && 'nuget-publication' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish_nuget) }}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -31,13 +36,9 @@ jobs:
           global-json-file: global.json
       - name: Verify Docker
         run: docker info --format '{{.ServerVersion}}'
-      - name: Pack local dependencies
-        run: |
-          mkdir -p artifacts/packages
-          dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
-          dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
-          dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages
-          dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
+      - name: Prepare NuGet packages
+        shell: pwsh
+        run: ./eng/Prepare-Packages.ps1
       - name: Restore and audit dependencies
         run: |
           dotnet restore MicroWeave.NET.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all
@@ -68,6 +69,14 @@ jobs:
         run: >
           dotnet test --project tests/Templates/MicroWeave.Templates.IntegrationTests -c Release --no-build --no-restore
           --results-directory artifacts/template-test-results -- --explicit only --report-trx
+      - name: Upload validated packages
+        uses: actions/upload-artifact@v6
+        with:
+          name: nuget-packages
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/release/packages.sha256
+          if-no-files-found: error
       - name: Upload audit and test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v6
@@ -80,4 +89,42 @@ jobs:
             artifacts/image-test-results/**/*.trx
             artifacts/template-test-results/**/*.trx
           if-no-files-found: warn
+
+  publish:
+    name: Publish to NuGet.org
+    needs: verify
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_nuget }}
+    runs-on: ubuntu-24.04
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget-packages
+          path: artifacts
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.404'
+
+      - name: Verify package checksums
+        working-directory: artifacts/packages
+        run: sha256sum --check ../release/packages.sha256
+
+      - name: Sign in to NuGet.org
+        uses: NuGet/login@v1
+        id: nuget
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish packages
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          while read -r checksum package; do
+            dotnet nuget push "artifacts/packages/$package" \
+              --source https://api.nuget.org/v3/index.json
+          done < artifacts/release/packages.sha256
 

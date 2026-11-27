@@ -4,20 +4,7 @@ Aspire is the normal development entry point. Use the [sample guide](../samples/
 
 ## Continuous integration
 
-The [GitHub Actions workflow](../.github/workflows/ci.yml) runs for pull requests, pushes to `main`, and manual dispatches. On Ubuntu it packs Core, the MassTransit adapter, ServiceDefaults, and Gateway, restores the solution with NuGet audit for direct and transitive dependencies, verifies formatting, builds with analyzers, and runs the xUnit and FluentAssertions suite. Compiler and restore warnings are treated as errors by the solution. CI limits the suite to two concurrent test modules to bound Docker startup load. The workflow then builds the four runtime images and runs the explicit published-image test.
-
-The `sample-test-reports` artifact collects TRX, per-module Cobertura XML from the unit tests, and the NuGet audit report. Coverage runs separately so the architecture tests can inspect the original assembly references. The Aspire scenarios, published-image test, and template verification are reported in TRX. The template check installs the local package and builds and runs both generated solutions in a temporary directory. [Template installation and verification](../templates/README.md) · [Coverlet for Microsoft.Testing.Platform](https://www.nuget.org/packages/coverlet.MTP/10.1.1).
-
-To reproduce the reporting step after a Release build:
-
-```sh
-dotnet test --solution MicroWeave.NET.slnx -c Release --no-build --no-restore \
-  --max-parallel-test-modules 2 \
-  --results-directory artifacts/test-results --results-directory-layout per-module -- --report-trx
-dotnet test --test-modules 'tests/**/bin/Release/net10.0/*UnitTests.dll' \
-  --results-directory artifacts/coverage --results-directory-layout per-module -- \
-  --coverlet --coverlet-output-format cobertura --coverlet-include '[MicroWeave*]*'
-```
+The [GitHub Actions workflow](../.github/workflows/ci.yml) validates formatting, audited restore, the Release build and test suite, generated templates, and Linux runtime images. It also uploads test and audit reports and the verified package artifacts. See the [template verification guide](../templates/README.md) for what the generated-project checks cover.
 
 ## Runtime images
 

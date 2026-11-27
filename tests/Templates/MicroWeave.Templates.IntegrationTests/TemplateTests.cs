@@ -9,7 +9,6 @@ namespace MicroWeave.Templates.IntegrationTests;
 
 public sealed class TemplateTests
 {
-    private const string Version = "0.1.0";
     private const string ServiceDefaultsPackage = "MicroWeave.ServiceDefaults";
     private const string GatewayPackage = "MicroWeave.Gateway";
 
@@ -26,8 +25,11 @@ public sealed class TemplateTests
         {
             File.Copy(Path.Combine(repository, "global.json"), Path.Combine(directory, "global.json"));
             var packages = Path.Combine(repository, "artifacts", "packages");
-            await cli.RunAsync(repository, "pack", "templates/MicroWeave.Templates.csproj", "-c", "Release", "-o", packages);
-            await cli.RunAsync(directory, "new", "install", Path.Combine(packages, $"MicroWeave.Templates.{Version}.nupkg"));
+            var templateProject = XDocument.Load(Path.Combine(repository, "templates", "MicroWeave.Templates.csproj"));
+            var templateVersion = templateProject.Descendants("Version").Single().Value;
+            var template = Path.Combine(packages, $"MicroWeave.Templates.{templateVersion}.nupkg");
+            File.Exists(template).Should().BeTrue("eng/Prepare-Packages.ps1 prepares the release artifact before testing");
+            await cli.RunAsync(directory, "new", "install", template);
 
             var standalone = Path.Combine(directory, "standalone");
             var system = Path.Combine(directory, "system");
@@ -71,11 +73,8 @@ public sealed class TemplateTests
             ReadPackageVersion(standalone, ServiceDefaultsPackage).Should().Be(defaultsVersion);
             ReadPackageVersion(system, ServiceDefaultsPackage).Should().Be(defaultsVersion);
             ReadPackageVersion(system, GatewayPackage).Should().Be(gatewayVersion);
-            string[] servicePackages = [
-                $"MicroWeave.Core.{Version}.nupkg",
-                $"MicroWeave.Messaging.MassTransit.{Version}.nupkg",
-                $"{ServiceDefaultsPackage}.{defaultsVersion}.nupkg"
-            ];
+            var servicePackages = new[] { "MicroWeave.Core", "MicroWeave.Messaging.MassTransit", ServiceDefaultsPackage }
+                .Select(package => $"{package}.{ReadPackageVersion(repository, package)}.nupkg").ToArray();
             await ValidateBundledPackagesAsync(standalone, packages, servicePackages, deadline.Token);
             await ValidateBundledPackagesAsync(system, packages,
                 [.. servicePackages, $"{GatewayPackage}.{gatewayVersion}.nupkg"], deadline.Token);

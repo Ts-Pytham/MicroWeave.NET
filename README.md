@@ -6,7 +6,7 @@ MicroWeave.NET is an open-source .NET starter kit for distributed systems. It in
 
 The foundation targets .NET 10 LTS. `MicroWeave.Core` provides `IUseCase<TRequest, TResponse>`, `Result`, `Result<T>`, and typed errors. Orders, Inventory, and Payments each have Domain, Application, Infrastructure, and API projects with independent PostgreSQL migrations. Aspire AppHost starts Ocelot, the APIs, PostgreSQL, and RabbitMQ for local development. The sample runs a persisted order Saga and balances Inventory traffic across two processes. See [running the sample with Aspire](samples/README.md#run-with-aspire) and [gateway and HTTP resilience](samples/README.md#gateway-and-http-resilience).
 
-Generate a full Aspire solution or an independent service with the local template package. [Install and use the templates](templates/README.md). See the [architecture diagrams](docs/architecture.md) for service boundaries and message delivery and the [operations guide](docs/operations.md) for CI and runtime images.
+Generate a full Aspire solution or an independent service with the local template package. [Install and use the templates](templates/README.md). See the [architecture diagrams](docs/architecture.md) for service boundaries and message delivery and the [operations guide](docs/operations.md) for CI and runtime images. The [release guide](docs/releases.md) covers the five packages, compatibility, and upgrades.
 
 ## Service layers
 
@@ -16,14 +16,10 @@ Group Infrastructure source files by responsibility rather than leaving implemen
 
 ## Build and test
 
-Install the .NET SDK selected by `global.json`. The minimum SDK is `10.0.404`, with patch updates allowed within the `10.0.4xx` feature band. Run these commands from the solution root. The pack commands prepare the local feed used by the sample. `NuGet.Config` maps MicroWeave packages to that feed and other packages to NuGet.org.
+Install the .NET SDK selected by `global.json` and PowerShell 7. The minimum SDK is `10.0.404`, with patch updates allowed within the `10.0.4xx` feature band. Run these commands from the solution root. The packaging script prepares the local feed used by the sample and the template installer. `NuGet.Config` maps MicroWeave packages to that feed and other packages to NuGet.org.
 
 ```sh
-mkdir -p artifacts/packages
-dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
+pwsh -File ./eng/Prepare-Packages.ps1
 dotnet restore MicroWeave.NET.slnx
 dotnet build MicroWeave.NET.slnx --no-restore -c Release
 dotnet test --solution MicroWeave.NET.slnx --no-build --no-restore -c Release
@@ -49,11 +45,11 @@ For a direct integration run, use the same command with the corresponding `Micro
 
 The approved messaging baseline is MassTransit `8.5.12`, distributed under Apache-2.0. Massient states that **support for MassTransit 8 ends on December 31, 2026**. The existing open-source license continues to apply after that date. Upstream fixes and incident support must be treated as unavailable after end of support. Version 9 and later require a MassTransit license.
 
-Before public distribution, the project will review maintained v8 forks and the feasibility of carrying patches or changing the messaging adapter. That review will cover security fixes, licensing, and compatibility with the RabbitMQ and PostgreSQL reliability tests. [Massient licensing FAQ](https://massient.com/) · [ADR 0002](docs/adr/0002-masstransit-support.md)
+The `0.1.0` candidate retains the tested baseline. The current decision and the criteria for evaluating a successor are recorded in [ADR 0002](docs/adr/0002-masstransit-support.md). [Massient licensing FAQ](https://massient.com/)
 
 ## Roadmap
 
-The next increment verifies distribution, package licensing, installation, compatibility, and upgrades before preparing a release.
+The `0.1.0` candidate is built and tested from local packages. Public distribution requires release approval and a NuGet.org account with publishing rights. Subsequent updates follow the compatibility and versioning policy. [Changelog](CHANGELOG.md) · [Release guide](docs/releases.md)
 
 ## License
 

@@ -8,4 +8,4 @@ Use xUnit to define and run tests, and FluentAssertions for assertions. This app
 
 Use assertions that match the behavior being tested. For example, use `BeSameAs` for reference identity, `Contain` for collection membership, and `ThrowExactly<TException>` when the exact exception type is part of the contract. Await asynchronous exception assertions. Check the parameter name when it is part of the behavior.
 
-The repository pins FluentAssertions 7.2.2 to keep the test suite usable under Apache-2.0, including in commercial projects. Review the license when changing major versions. [ADR 0003](docs/adr/0003-test-assertions.md)
+The repository pins FluentAssertions 7.2.2 to keep the test suite usable under Apache-2.0, including in commercial projects. Review the license when changing major versions.

@@ -1,8 +1,8 @@
 using FluentAssertions;
-using MicroWeave.Gateway;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MicroWeave.Gateway;
 
 namespace MicroWeave.Gateway.UnitTests;
 

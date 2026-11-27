@@ -12,19 +12,24 @@ Both templates accept `--name` and `--output`. Use PascalCase names or dot-separ
 
 ## Install locally
 
-Use SDK 10.0.404 and Docker. From the repository root, prepare the feed and install the template package.
+Use SDK 10.0.404 and Docker. Install the `.nupkg` from the release artifacts. When building it yourself, run the packaging script from the repository root with PowerShell 7.
 
 If you installed an earlier local build of the same version, run `dotnet new uninstall MicroWeave.Templates` before reinstalling.
 
 ```sh
-mkdir -p artifacts/packages
-dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.ServiceDefaults/MicroWeave.ServiceDefaults.csproj -c Release -o artifacts/packages
-dotnet pack src/MicroWeave.Gateway/MicroWeave.Gateway.csproj -c Release -o artifacts/packages
-dotnet pack templates/MicroWeave.Templates.csproj -c Release -o artifacts/packages
+pwsh -File ./eng/Prepare-Packages.ps1
 dotnet new install ./artifacts/packages/MicroWeave.Templates.0.1.0.nupkg
 ```
+
+## Install from NuGet.org after publication
+
+From your project workspace, install the published template by ID. If the same version is installed from a local file, uninstall it first with `dotnet new uninstall MicroWeave.Templates`.
+
+```sh
+dotnet new install MicroWeave.Templates@0.1.0 --nuget-source https://api.nuget.org/v3/index.json
+```
+
+The public installer uses the same bundled feed layout as the local installer. [Template CLI reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-install)
 
 ## Generate a system or service
 
@@ -41,6 +46,6 @@ dotnet new microweave-service --name Warehouse --output ../warehouse --layout st
 
 For a host generated before ServiceDefaults became a package, place `MicroWeave.ServiceDefaults.0.1.0.nupkg` from `artifacts/packages/` into the host's `packages/` folder once. Add `<PackageVersion Include="MicroWeave.ServiceDefaults" Version="0.1.0" />` to its root `Directory.Packages.props`. New integrated modules now restore the package. To migrate existing APIs and the Gateway as well, swap their ServiceDefaults project reference for `PackageReference`, import `MicroWeave.ServiceDefaults` in each `Program.cs`, and remove the old project from the solution when its last consumer has migrated.
 
-For future package updates, add the new `.nupkg` to the host feed and update the central version. Each host can customize its telemetry settings and register readiness checks in its own composition root. [ServiceDefaults configuration](../src/MicroWeave.ServiceDefaults/README.md)
+For future package updates, add the new `.nupkg` to the host feed and update the central version. Installing a newer template changes future generation, and existing projects can merge desired source changes from a side-by-side generation. Each host can customize its telemetry settings and register readiness checks in its own composition root. [Upgrade workflow](../docs/releases.md#upgrade-an-existing-project) · [ServiceDefaults configuration](../src/MicroWeave.ServiceDefaults/README.md)
 
 CI runs the explicit template verification after the main suite. It installs the packed template in an isolated CLI home, validates the bundled package hashes, and restores and builds both solutions outside the checkout with separate package caches. The generated tests exercise readiness and liveness and route to Starter and a second module through Ocelot. [Template packaging decision](../docs/adr/0010-template-engineering.md)
