@@ -3,6 +3,7 @@ WORKDIR /source
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 COPY global.json Directory.Build.props Directory.Packages.props NuGet.Config ./
+COPY templates/content/shared/MicroWeave.Version.props templates/content/shared/
 COPY src/ src/
 RUN mkdir -p artifacts/packages \
     && dotnet pack src/MicroWeave.Core/MicroWeave.Core.csproj -c Release -o artifacts/packages \

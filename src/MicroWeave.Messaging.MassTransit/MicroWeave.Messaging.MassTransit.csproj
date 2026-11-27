@@ -3,7 +3,7 @@
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>RabbitMQ and PostgreSQL outbox integration for MicroWeave services.</Description>
-    <Version>0.1.0</Version>
+    <Version>$(MicroWeaveVersion)</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MassTransit.EntityFrameworkCore" />

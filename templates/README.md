@@ -16,17 +16,19 @@ Use SDK 10.0.404 and Docker. Install the `.nupkg` from the release artifacts. Wh
 
 If you installed an earlier local build of the same version, run `dotnet new uninstall MicroWeave.Templates` before reinstalling.
 
-```sh
+```powershell
 pwsh -File ./eng/Prepare-Packages.ps1
-dotnet new install ./artifacts/packages/MicroWeave.Templates.0.1.0.nupkg
+[xml]$release = Get-Content ./templates/content/shared/MicroWeave.Version.props -Raw
+$version = $release.Project.PropertyGroup.MicroWeaveVersion
+dotnet new install "./artifacts/packages/MicroWeave.Templates.$version.nupkg"
 ```
 
 ## Install from NuGet.org after publication
 
-From your project workspace, install the published template by ID. If the same version is installed from a local file, uninstall it first with `dotnet new uninstall MicroWeave.Templates`.
+From your project workspace, install the published template by ID. This selects the latest stable release. Add `@VERSION` to select a specific published version. If the same version is installed from a local file, uninstall it first with `dotnet new uninstall MicroWeave.Templates`.
 
 ```sh
-dotnet new install MicroWeave.Templates@0.1.0 --nuget-source https://api.nuget.org/v3/index.json
+dotnet new install MicroWeave.Templates --nuget-source https://api.nuget.org/v3/index.json
 ```
 
 The public installer uses the same bundled feed layout as the local installer. [Template CLI reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-install)

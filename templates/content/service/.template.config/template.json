@@ -64,6 +64,7 @@
             "README.md",
             "Directory.Build.props",
             "Directory.Packages.props",
+            "MicroWeave.Version.props",
             "global.json",
             "NuGet.Config",
             ".gitignore",

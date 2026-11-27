@@ -3,6 +3,7 @@
 !NuGet.Config
 !Directory.Build.props
 !Directory.Packages.props
+!templates/content/shared/MicroWeave.Version.props
 !src/
 !src/**
 !samples/

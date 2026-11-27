@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="templates/content/shared/MicroWeave.Version.props" />
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
@@ -14,10 +15,10 @@
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="8.5.12" />
     <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" />
-    <PackageVersion Include="MicroWeave.Core" Version="0.1.0" />
-    <PackageVersion Include="MicroWeave.Messaging.MassTransit" Version="0.1.0" />
-    <PackageVersion Include="MicroWeave.Gateway" Version="0.1.0" />
-    <PackageVersion Include="MicroWeave.ServiceDefaults" Version="0.1.0" />
+    <PackageVersion Include="MicroWeave.Core" Version="$(MicroWeaveVersion)" />
+    <PackageVersion Include="MicroWeave.Messaging.MassTransit" Version="$(MicroWeaveVersion)" />
+    <PackageVersion Include="MicroWeave.Gateway" Version="$(MicroWeaveVersion)" />
+    <PackageVersion Include="MicroWeave.ServiceDefaults" Version="$(MicroWeaveVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />

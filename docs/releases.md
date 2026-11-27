@@ -19,7 +19,7 @@
 | Persistence and messaging | EF Core `10.0.15`, Npgsql EF provider `10.0.3`, MassTransit `8.5.12`, PostgreSQL `17.12`, and RabbitMQ `4.4` in the container tests. |
 | Tooling | PowerShell 7 for packaging, Docker with Linux containers for the infrastructure tests, and the Aspire CLI and bundle for local orchestration. |
 
-The packages use SemVer. Keep the package project version and both central version files aligned when releasing a library. Increment the template version whenever its source or bundled dependency set changes. Before `1.0.0`, use patches for compatible fixes and document compatibility breaks in minor releases. [Changelog](../CHANGELOG.md)
+The five packages share one SemVer release version. Update `MicroWeaveVersion` in [MicroWeave.Version.props](../templates/content/shared/MicroWeave.Version.props), record the changes in the changelog, and run `pwsh -File ./eng/Prepare-Packages.ps1`. The sample and template take their MicroWeave package versions from that file. Before `1.0.0`, use patches for compatible fixes and document compatibility breaks in minor releases. [Changelog](../CHANGELOG.md)
 
 ## Install and upgrade
 
@@ -30,7 +30,7 @@ To consume a published library independently, run a command such as `dotnet add 
 ### Upgrade an existing project
 
 1. Read the changelog and install the target template version. Generate a fresh solution in a temporary directory and compare the layout and central versions with your project.
-2. Add the target libraries to your project's feed, then update `Directory.Packages.props`. Merge the source and configuration changes you need, including any documented `services.json` changes. Installing a template updates future generation. Existing files are yours to migrate.
+2. Add the target libraries to your project's feed, then update `MicroWeave.Version.props` in the generated solution. For solutions generated before the shared version file, update the MicroWeave entries in `Directory.Packages.props`. Merge the source and configuration changes you need, including any documented `services.json` changes. Installing a template updates future generation. Existing files are yours to migrate.
 3. Restore, build and test in Release. For changes that affect persistence, review and apply the service migrations to a test database before deploying them.
 
 ## License review

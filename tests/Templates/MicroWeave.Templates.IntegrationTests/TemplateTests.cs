@@ -25,9 +25,8 @@ public sealed class TemplateTests
         {
             File.Copy(Path.Combine(repository, "global.json"), Path.Combine(directory, "global.json"));
             var packages = Path.Combine(repository, "artifacts", "packages");
-            var templateProject = XDocument.Load(Path.Combine(repository, "templates", "MicroWeave.Templates.csproj"));
-            var templateVersion = templateProject.Descendants("Version").Single().Value;
-            var template = Path.Combine(packages, $"MicroWeave.Templates.{templateVersion}.nupkg");
+            var version = ReadVersion(Path.Combine(repository, "templates", "content", "shared"));
+            var template = Path.Combine(packages, $"MicroWeave.Templates.{version}.nupkg");
             File.Exists(template).Should().BeTrue("eng/Prepare-Packages.ps1 prepares the release artifact before testing");
             await cli.RunAsync(directory, "new", "install", template);
 
@@ -40,6 +39,8 @@ public sealed class TemplateTests
             var original = await File.ReadAllTextAsync(manifest, deadline.Token);
             var systemVersions = Path.Combine(system, "Directory.Packages.props");
             var originalVersions = await File.ReadAllTextAsync(systemVersions, deadline.Token);
+            var systemVersion = Path.Combine(system, "MicroWeave.Version.props");
+            var originalVersion = await File.ReadAllTextAsync(systemVersion, deadline.Token);
 
             var invalid = await cli.ExecuteAsync(directory, "new", "microweave-service", "--name", "Invalid",
                 "--output", Path.Combine(directory, "invalid"), "--layout", "other");
@@ -48,6 +49,7 @@ public sealed class TemplateTests
                 "--layout", "integrated");
             (await File.ReadAllTextAsync(manifest, deadline.Token)).Should().Be(original);
             (await File.ReadAllTextAsync(systemVersions, deadline.Token)).Should().Be(originalVersions);
+            (await File.ReadAllTextAsync(systemVersion, deadline.Token)).Should().Be(originalVersion);
             File.Exists(Path.Combine(system, "Billing.Tools.slnx")).Should().BeFalse();
             var program = Path.Combine(system, "services", "Billing.Tools", "Billing.Tools.Api", "Program.cs");
             var generated = await File.ReadAllTextAsync(program, deadline.Token);
@@ -68,25 +70,22 @@ public sealed class TemplateTests
 
             ValidateGeneratedFiles(standalone, repository);
             ValidateGeneratedFiles(system, repository);
-            var defaultsVersion = ReadPackageVersion(repository, ServiceDefaultsPackage);
-            var gatewayVersion = ReadPackageVersion(repository, GatewayPackage);
-            ReadPackageVersion(standalone, ServiceDefaultsPackage).Should().Be(defaultsVersion);
-            ReadPackageVersion(system, ServiceDefaultsPackage).Should().Be(defaultsVersion);
-            ReadPackageVersion(system, GatewayPackage).Should().Be(gatewayVersion);
+            ReadVersion(standalone).Should().Be(version);
+            ReadVersion(system).Should().Be(version);
             var servicePackages = new[] { "MicroWeave.Core", "MicroWeave.Messaging.MassTransit", ServiceDefaultsPackage }
-                .Select(package => $"{package}.{ReadPackageVersion(repository, package)}.nupkg").ToArray();
+                .Select(package => $"{package}.{version}.nupkg").ToArray();
             await ValidateBundledPackagesAsync(standalone, packages, servicePackages, deadline.Token);
             await ValidateBundledPackagesAsync(system, packages,
-                [.. servicePackages, $"{GatewayPackage}.{gatewayVersion}.nupkg"], deadline.Token);
+                [.. servicePackages, $"{GatewayPackage}.{version}.nupkg"], deadline.Token);
 
             var standaloneCli = new IsolatedDotnet(directory, "standalone", deadline.Token);
             var systemCli = new IsolatedDotnet(directory, "system", deadline.Token);
             await BuildSolutionAsync(standaloneCli, standalone, "Warehouse.slnx");
             await BuildSolutionAsync(systemCli, system, "Northwind.Platform.slnx");
-            ValidateServiceDefaultsRestore(standalone, defaultsVersion, expectedHosts: 1);
-            ValidateServiceDefaultsRestore(system, defaultsVersion, expectedHosts: 3);
+            ValidateServiceDefaultsRestore(standalone, version, expectedHosts: 1);
+            ValidateServiceDefaultsRestore(system, version, expectedHosts: 3);
             var gateway = Directory.GetFiles(Path.Combine(system, "Gateway"), "*.csproj").Single();
-            ValidatePackageRestore(gateway, GatewayPackage, gatewayVersion);
+            ValidatePackageRestore(gateway, GatewayPackage, version);
             await TestSolutionAsync(standaloneCli, standalone, "Warehouse.slnx");
             await TestSolutionAsync(systemCli, system, "Northwind.Platform.slnx");
         }
@@ -96,10 +95,8 @@ public sealed class TemplateTests
         }
     }
 
-    private static string ReadPackageVersion(string directory, string packageId) =>
-        XDocument.Load(Path.Combine(directory, "Directory.Packages.props")).Descendants("PackageVersion")
-            .Single(package => (string?)package.Attribute("Include") == packageId)
-            .Attribute("Version")!.Value;
+    private static string ReadVersion(string directory) =>
+        XDocument.Load(Path.Combine(directory, "MicroWeave.Version.props")).Descendants("MicroWeaveVersion").Single().Value;
 
     private static async Task ValidateBundledPackagesAsync(string directory, string packages, string[] packageNames,
         CancellationToken cancellationToken)
