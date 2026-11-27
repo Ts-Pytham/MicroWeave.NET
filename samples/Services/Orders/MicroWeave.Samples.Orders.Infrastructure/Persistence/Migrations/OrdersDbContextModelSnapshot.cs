@@ -273,6 +273,36 @@ namespace MicroWeave.Samples.Orders.Infrastructure.Migrations
                     b.ToTable("order_requests", (string)null);
                 });
 
+            modelBuilder.Entity("MicroWeave.Samples.Orders.Infrastructure.OrderWorkflow", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<bool>("CancellationStarted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cancellation_started");
+
+                    b.Property<int>("CompensationAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("compensation_attempts");
+
+                    b.Property<DateTimeOffset?>("NextActionUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_action_utc");
+
+                    b.Property<DateTimeOffset?>("TimedOutUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("timed_out_utc");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("NextActionUtc")
+                        .HasFilter("next_action_utc IS NOT NULL");
+
+                    b.ToTable("order_workflows", (string)null);
+                });
+
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
                 {
                     b.HasOne("MassTransit.EntityFrameworkCoreIntegration.OutboxState", null)
@@ -352,6 +382,15 @@ namespace MicroWeave.Samples.Orders.Infrastructure.Migrations
                     b.HasOne("MicroWeave.Samples.Orders.Domain.Order", null)
                         .WithOne()
                         .HasForeignKey("MicroWeave.Samples.Orders.Infrastructure.OrderRequest", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MicroWeave.Samples.Orders.Infrastructure.OrderWorkflow", b =>
+                {
+                    b.HasOne("MicroWeave.Samples.Orders.Domain.Order", null)
+                        .WithOne()
+                        .HasForeignKey("MicroWeave.Samples.Orders.Infrastructure.OrderWorkflow", "OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

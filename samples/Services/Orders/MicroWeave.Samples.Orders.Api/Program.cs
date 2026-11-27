@@ -15,6 +15,7 @@ builder.Services.AddPostgreSqlReadiness<OrdersDbContext>();
 builder.Services.AddOrdersApplication();
 builder.Services.AddOrdersPersistence();
 builder.Services.AddOrdersMessaging();
+builder.Services.Configure<OrderWorkflowOptions>(builder.Configuration.GetSection("OrderWorkflow"));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 

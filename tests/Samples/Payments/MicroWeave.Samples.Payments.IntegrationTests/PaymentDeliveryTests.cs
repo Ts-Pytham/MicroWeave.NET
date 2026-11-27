@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using FluentAssertions;
+using MicroWeave.Samples.Contracts;
 using MicroWeave.Samples.Contracts.Payments.V1;
 using MicroWeave.Samples.Payments.Application.GetPayment;
 using MicroWeave.Samples.Payments.Domain;
@@ -9,6 +10,37 @@ namespace MicroWeave.Samples.Payments.IntegrationTests;
 
 public sealed class PaymentDeliveryTests(PaymentsApiFixture fixture) : IClassFixture<PaymentsApiFixture>
 {
+    [Fact]
+    public async Task CompensationBeforeProcessingPreventsLateAndDuplicateCharges()
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(75));
+        var cancellationToken = deadline.Token;
+        var order = Guid.NewGuid();
+        await using var compensations = new BrokerProbe<PaymentCompensationEvaluatedV1>(fixture.BrokerConnectionString);
+        await using var outcomes = new BrokerProbe<PaymentProcessingEvaluatedV1>(fixture.BrokerConnectionString);
+        await compensations.StartAsync(cancellationToken);
+        await outcomes.StartAsync(cancellationToken);
+
+        await compensations.SendAsync(WorkflowQueues.CompensatePayment, new CompensatePaymentV1(order, 10m, "USD"),
+            Guid.NewGuid(), order, cancellationToken);
+        (await compensations.ReceiveAsync(cancellationToken)).Message.Compensated.Should().BeTrue();
+
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            await outcomes.SendAsync(WorkflowQueues.ProcessPayment, new ProcessPaymentV1(order, 10m, "USD"),
+                Guid.NewGuid(), order, cancellationToken);
+            (await outcomes.ReceiveAsync(cancellationToken)).Message
+                .Should().Be(new PaymentProcessingEvaluatedV1(order, false, "payments.not_charged"));
+        }
+
+        var payment = await fixture.Client.GetFromJsonAsync<GetPaymentResponse>($"/api/payments/{order}", cancellationToken);
+        payment.Should().NotBeNull();
+        payment!.Status.Should().Be(PaymentStatus.Cancelled);
+        payment.ChargeReference.Should().BeNull();
+        payment.RefundReference.Should().BeNull();
+    }
+
     [Fact]
     public async Task RegisterPaymentPersistsTermsAndPublishesTheResult()
     {

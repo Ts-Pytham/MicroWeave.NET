@@ -1,4 +1,5 @@
 using MassTransit;
+using MicroWeave.Samples.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 using MicroWeave.Messaging.MassTransit;
 
@@ -8,5 +9,8 @@ public static class MessagingRegistration
 {
     public static IServiceCollection AddInventoryMessaging(this IServiceCollection services) =>
         services.AddPostgreSqlRabbitMqMessaging<InventoryDbContext>(bus =>
-            bus.AddConsumer<ReserveInventoryConsumer>().Endpoint(endpoint => endpoint.Name = "inventory-reserve-v1"));
+        {
+            bus.AddConsumer<ReserveInventoryConsumer>().Endpoint(endpoint => endpoint.Name = WorkflowQueues.ReserveInventory);
+            bus.AddConsumer<ReleaseInventoryConsumer>().Endpoint(endpoint => endpoint.Name = WorkflowQueues.ReleaseInventory);
+        });
 }

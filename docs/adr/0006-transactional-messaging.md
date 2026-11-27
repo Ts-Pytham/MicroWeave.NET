@@ -22,4 +22,4 @@ Direct publication after the database commit leaves a failure window before Rabb
 
 Delivery is at least once. The dispatcher can resume when the API restarts against the same PostgreSQL database. Consumer and business deduplication cover different replay cases and remain necessary. Aspire's local containers are disposable. Deployments need persistent data and subscriptions with a lifetime appropriate to their recovery requirements.
 
-This phase provides a producer and two commands. The Saga, compensation and durable redelivery are subsequent increments.
+The [order workflow decision](0007-order-workflow.md) builds on this design with Saga coordination, compensation and persisted deadlines.

@@ -53,6 +53,15 @@ internal sealed class PostgreSqlOrderStore(OrdersDbContext database, IIntegratio
 
     public async Task<Result> SaveAsync(CancellationToken cancellationToken)
     {
+        foreach (var entry in database.ChangeTracker.Entries<Order>())
+        {
+            if (entry.Entity.Status == OrderStatus.CancellationPending &&
+                entry.Property(order => order.Status).OriginalValue != OrderStatus.CancellationPending)
+            {
+                await publisher.PublishAsync(new OrderCancellationRequestedV1(entry.Entity.Id), entry.Entity.Id, cancellationToken);
+            }
+        }
+
         try
         {
             await database.SaveChangesAsync(cancellationToken);

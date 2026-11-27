@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
@@ -8,16 +9,19 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace MicroWeave.Samples.AppHost.IntegrationTests;
 
-public sealed class AppHostTests
+public sealed partial class AppHostTests
 {
     [Fact]
-    public async Task AppHost_StartsEveryApiAfterMigratingItsDatabase()
+    public async Task AppHost_StartsMigratedApisAndCompletesDistributedWorkflows()
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(TimeSpan.FromMinutes(3));
         var cancellationToken = deadline.Token;
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.MicroWeave_Samples_AppHost>(
             new DistributedApplicationTestingBuilderOptions { EnableDashboard = true }, [], cancellationToken);
+        builder.CreateResourceBuilder<IResourceWithEnvironment>("orders")
+            .WithEnvironment("OrderWorkflow__StepTimeout", "00:00:08")
+            .WithEnvironment("OrderWorkflow__CompensationInterval", "00:00:02");
         await using var app = await builder.BuildAsync(cancellationToken);
         await app.StartAsync(cancellationToken);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("rabbitmq", cancellationToken);
@@ -44,6 +48,7 @@ public sealed class AppHostTests
         }
 
         await VerifyDashboardTelemetryAsync(app, cancellationToken);
+        await VerifyDistributedWorkflowAsync(app, cancellationToken);
     }
 
     private static async Task VerifyDashboardTelemetryAsync(

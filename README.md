@@ -4,9 +4,15 @@ MicroWeave.NET is an open-source .NET starter kit for distributed systems. The p
 
 ## What is available
 
-The foundation targets .NET 10 LTS. `MicroWeave.Core` provides `IUseCase<TRequest, TResponse>`, `Result`, `Result<T>`, and typed errors. Orders, Inventory, and Payments each have Domain, Application, Infrastructure, and API projects with independent PostgreSQL migrations. Aspire AppHost starts the APIs, PostgreSQL, and RabbitMQ for local development. The sample uses `MicroWeave.Messaging.MassTransit` for transactional publishing and command consumption. The architecture tests check Core's compiled dependencies and the declared project references between areas and service layers. See [running the sample with Aspire](samples/README.md#run-with-aspire) and the [sample contracts](samples/README.md#messaging).
+The foundation targets .NET 10 LTS. `MicroWeave.Core` provides `IUseCase<TRequest, TResponse>`, `Result`, `Result<T>`, and typed errors. Orders, Inventory, and Payments each have Domain, Application, Infrastructure, and API projects with independent PostgreSQL migrations. Aspire AppHost starts the APIs, PostgreSQL, and RabbitMQ for local development. The sample uses `MicroWeave.Messaging.MassTransit` for transactional messaging and runs a persisted order Saga that coordinates reservation, simulated payment, and compensation. See [running the sample with Aspire](samples/README.md#run-with-aspire) and the [order workflow](samples/README.md#order-saga).
 
 The [template design](templates/README.md) and [reference system design](samples/README.md) describe the next stages. See [repository boundaries and package distribution](docs/adr/0001-repository-boundaries.md) for the dependency rules.
+
+## Service layers
+
+Each reference service separates `Domain`, `Application`, `Infrastructure`, and `Api`. `Domain` owns business invariants and must not depend on databases, messaging, or external providers. `Application` owns use cases, validation, and ports; it depends on `Domain` and Core contracts, not on infrastructure technologies. `Infrastructure` implements those ports and contains technology-specific persistence, messaging, workflow coordination, and provider adapters. `Api` is the composition root for HTTP endpoints and wires `Application` and `Infrastructure` together.
+
+Group Infrastructure source files by responsibility rather than leaving implementations in the project root: `Persistence/` for EF Core contexts, mappings, stores, persistence-only models, and migrations; `Messaging/` for transport registration and consumers; `Workflows/` for service-level orchestration; and `Providers/` for external provider adapters. Keep only the service's `DependencyInjection.cs` composition entry point at the Infrastructure root, and create only the category folders that service needs. See the [reference Infrastructure layout](samples/README.md#infrastructure-layout) for details.
 
 ## Build and test
 
@@ -22,7 +28,7 @@ dotnet test --solution MicroWeave.NET.slnx --no-build --no-restore -c Release
 
 The tests use xUnit with Microsoft.Testing.Platform and FluentAssertions. Start a Docker-compatible runtime for the [PostgreSQL and RabbitMQ integration tests](samples/README.md#integration-tests). The [testing conventions](CONTRIBUTING.md#tests) also apply to the future end-to-end and generated tests. Run `dotnet format MicroWeave.NET.slnx --verify-no-changes` to check formatting.
 
-The solution includes the Aspire AppHost. Install the [Aspire CLI and its bundle](https://aspire.dev/get-started/install-cli/) for local orchestration and the AppHost smoke test. The smoke test checks RabbitMQ health, exercises each API against its migrated database, and queries the dashboard for structured logs and a PostgreSQL trace from Orders.
+The solution includes the Aspire AppHost. Install the [Aspire CLI and its bundle](https://aspire.dev/get-started/install-cli/) for local orchestration and the AppHost integration test. The test checks health and telemetry, drives the Saga through confirmation, rejection, cancellation and timeout, and verifies recovery across service restarts.
 
 The test executables also support direct invocation in environments that restrict interprocess communication.
 

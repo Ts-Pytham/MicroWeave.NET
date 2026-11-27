@@ -1,8 +1,12 @@
 # Reference system
 
-The sample implements Orders, Inventory, and Payments as separate APIs with Application and Domain layers and PostgreSQL persistence. Aspire brings up the three services, their databases, and a local RabbitMQ broker. Orders publishes a creation event. Inventory and Payments receive commands and publish their outcomes. The saga and the payment simulator are planned for later phases.
+The sample implements Orders, Inventory, and Payments as separate APIs with PostgreSQL persistence. Aspire starts the three services and a local RabbitMQ broker. The Orders Saga reserves inventory, processes a simulated payment, and coordinates release and refund when required.
 
 Each domain consumes `MicroWeave.Core` and each Infrastructure project consumes `MicroWeave.Messaging.MassTransit` from the repository's local NuGet feed. See the [build instructions](../README.md#build-and-test) to prepare the feed.
+
+## Infrastructure layout
+
+Each service keeps `DependencyInjection.cs` at the project root as its composition entry point. `Persistence/` contains the EF Core context, PostgreSQL store, persistence-only records, and versioned migrations. `Messaging/` contains MassTransit registration and consumers. `Workflows/` contains orchestration that coordinates service operations, and `Providers/` contains external provider adapters. A service only has the folders it needs. Existing namespaces and migration identities are preserved across the folder organization.
 
 ## Implemented domain rules
 
@@ -56,7 +60,35 @@ Repeat with `Inventory` and `Payments`, using a separate `ASPNETCORE_URLS` value
 | `inventory-reserve-v1` | Receives `ReserveInventoryV1` | Publishes `InventoryReservationEvaluatedV1`. |
 | `payments-register-v1` | Receives `RegisterPaymentV1` | Publishes `PaymentRegistrationEvaluatedV1`. A successful result records the payment terms in `Pending`. |
 
-Send commands to the named queues. Bind subscriber queues to the events before publishing. Creating an order publishes its event, and the future Saga will decide when to send the commands. Each database owns its MassTransit Inbox and Outbox tables. The API `/health` checks the database and the bus. During a broker outage, a request that reaches Orders can still commit its data and outbox row. The local Aspire database and broker use disposable containers. See the [transactional messaging decision](../docs/adr/0006-transactional-messaging.md) for transaction boundaries and replay behavior.
+The Orders Saga consumes the creation and cancellation events on `orders-workflow-v1`. It sends commands to `inventory-reserve-v1`, `inventory-release-v1`, `payments-process-v1`, and `payments-compensate-v1`. The `payments-register-v1` endpoint continues to record terms for direct callers. Each database owns its MassTransit Inbox and Outbox tables. The API `/health` checks the database and the bus. During a broker outage, a request that reaches Orders can still commit its data and outbox row. Local Aspire resources use disposable containers. See the [transactional messaging decision](../docs/adr/0006-transactional-messaging.md).
+
+## Order Saga
+
+Register stock with the Inventory API, then post an order to Orders and poll its status. The simulator approves ordinary totals, declines `13.00`, and fails once before approving `17.00`. Totals `19.00` and `23.00` delay the simulated charge by 3 and 12 seconds, respectively. These are sample controls for exercising cancellation and deadlines.
+
+```mermaid
+sequenceDiagram
+    participant O as Orders
+    participant I as Inventory
+    participant P as Payments
+    O->>I: Reserve inventory
+    I-->>O: Reservation result
+    alt Inventory unavailable
+        Note over O: Reject order
+    else Inventory reserved
+        O->>P: Process payment
+        P-->>O: Payment result
+        alt Charged within deadline
+            Note over O: Confirm order
+        else Declined
+            O->>I: Release inventory
+            I-->>O: Release confirmed
+            Note over O: Reject order
+        end
+    end
+```
+
+On cancellation or deadline expiry, Orders requests release and compensates any payment it initiated. It stays in `CancellationPending` until those services confirm the outstanding actions. Configure deadlines with `OrderWorkflow__StepTimeout` and `OrderWorkflow__CompensationInterval`. See the [workflow persistence and recovery decision](../docs/adr/0007-order-workflow.md).
 
 ## Integration tests
 

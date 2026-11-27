@@ -10,9 +10,22 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 
     internal DbSet<OrderRequest> Requests => Set<OrderRequest>();
 
+    internal DbSet<OrderWorkflow> Workflows => Set<OrderWorkflow>();
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.AddMessagingOutbox();
+
+        var workflows = model.Entity<OrderWorkflow>();
+        workflows.ToTable("order_workflows");
+        workflows.HasKey(workflow => workflow.OrderId);
+        workflows.Property(workflow => workflow.OrderId).HasColumnName("order_id").ValueGeneratedNever();
+        workflows.Property(workflow => workflow.NextActionUtc).HasColumnName("next_action_utc");
+        workflows.Property(workflow => workflow.TimedOutUtc).HasColumnName("timed_out_utc");
+        workflows.Property(workflow => workflow.CancellationStarted).HasColumnName("cancellation_started");
+        workflows.Property(workflow => workflow.CompensationAttempts).HasColumnName("compensation_attempts");
+        workflows.HasOne<Order>().WithOne().HasForeignKey<OrderWorkflow>(workflow => workflow.OrderId);
+        workflows.HasIndex(workflow => workflow.NextActionUtc).HasFilter("next_action_utc IS NOT NULL");
 
         var orders = model.Entity<Order>();
         orders.ToTable("orders", table => table.HasCheckConstraint("ck_orders_total", "total_amount > 0"));

@@ -10,6 +10,9 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../../samples/AppHost/MicroWeave.Samples.AppHost/MicroWeave.Samples.AppHost.csproj" />
+    <ProjectReference Include="../../../samples/Services/Inventory/MicroWeave.Samples.Inventory.Application/MicroWeave.Samples.Inventory.Application.csproj" />
+    <ProjectReference Include="../../../samples/Services/Orders/MicroWeave.Samples.Orders.Application/MicroWeave.Samples.Orders.Application.csproj" />
+    <ProjectReference Include="../../../samples/Services/Payments/MicroWeave.Samples.Payments.Application/MicroWeave.Samples.Payments.Application.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
