@@ -1,5 +1,14 @@
 # MicroWeave.NET
 
+[![MicroWeave.Core on NuGet](https://img.shields.io/nuget/v/MicroWeave.Core?label=MicroWeave.Core)](https://www.nuget.org/packages/MicroWeave.Core)
+[![MicroWeave.Messaging.MassTransit on NuGet](https://img.shields.io/nuget/v/MicroWeave.Messaging.MassTransit?label=MicroWeave.Messaging.MassTransit)](https://www.nuget.org/packages/MicroWeave.Messaging.MassTransit)
+[![MicroWeave.ServiceDefaults on NuGet](https://img.shields.io/nuget/v/MicroWeave.ServiceDefaults?label=MicroWeave.ServiceDefaults)](https://www.nuget.org/packages/MicroWeave.ServiceDefaults)
+[![MicroWeave.Gateway on NuGet](https://img.shields.io/nuget/v/MicroWeave.Gateway?label=MicroWeave.Gateway)](https://www.nuget.org/packages/MicroWeave.Gateway)
+[![MicroWeave.Templates on NuGet](https://img.shields.io/nuget/v/MicroWeave.Templates?label=MicroWeave.Templates)](https://www.nuget.org/packages/MicroWeave.Templates)
+
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+[![License Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow)](LICENSE)
+
 MicroWeave.NET is an open-source .NET starter kit for distributed systems. It includes .NET CLI templates, reusable application and messaging packages, and an Orders, Inventory, and Payments reference system.
 
 ## What is available
