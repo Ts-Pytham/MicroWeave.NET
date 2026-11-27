@@ -1,8 +1,8 @@
 # Reference system
 
-The sample implements Orders, Inventory, and Payments as separate APIs with Application and Domain layers and PostgreSQL persistence. Aspire brings up the three services, their databases, and a local RabbitMQ broker. Business messaging, the saga, and the payment simulator are planned for later phases.
+The sample implements Orders, Inventory, and Payments as separate APIs with Application and Domain layers and PostgreSQL persistence. Aspire brings up the three services, their databases, and a local RabbitMQ broker. Orders publishes a creation event. Inventory and Payments receive commands and publish their outcomes. The saga and the payment simulator are planned for later phases.
 
-Each domain consumes `MicroWeave.Core` from the repository's local NuGet feed. See the [build instructions](../README.md#build-and-test) to prepare the feed.
+Each domain consumes `MicroWeave.Core` and each Infrastructure project consumes `MicroWeave.Messaging.MassTransit` from the repository's local NuGet feed. See the [build instructions](../README.md#build-and-test) to prepare the feed.
 
 ## Implemented domain rules
 
@@ -28,11 +28,12 @@ Use `/alive` to check process liveness and `/health` to check readiness, includi
 
 ## Run the reference services
 
-Provision `microweave_orders`, `microweave_inventory`, and `microweave_payments` on PostgreSQL. Configure the corresponding `ConnectionStrings__Orders`, `ConnectionStrings__Inventory`, and `ConnectionStrings__Payments` environment variables or development secrets. Apply migrations before starting service instances. The following example uses Orders from the repository root in PowerShell.
+Provision `microweave_orders`, `microweave_inventory`, and `microweave_payments` on PostgreSQL and a RabbitMQ broker. Configure the corresponding `ConnectionStrings__Orders`, `ConnectionStrings__Inventory`, and `ConnectionStrings__Payments` database settings. Set `ConnectionStrings__RabbitMq` to the broker's AMQP URI with credentials for the intended virtual host. Use environment variables or development secrets. Apply migrations before starting service instances. The following example uses Orders from the repository root in PowerShell.
 
 ```powershell
 dotnet tool restore
 $env:ConnectionStrings__Orders = '<connection string for microweave_orders>'
+$env:ConnectionStrings__RabbitMq = '<AMQP URI for the local broker>'
 dotnet ef database update `
   --project samples/Services/Orders/MicroWeave.Samples.Orders.Infrastructure `
   --startup-project samples/Services/Orders/MicroWeave.Samples.Orders.Api
@@ -47,9 +48,19 @@ Repeat with `Inventory` and `Payments`, using a separate `ASPNETCORE_URLS` value
 | Inventory | `PUT /api/inventory/stock/{productId}` registers stock and `GET` on the same path reads availability. `PUT` and `DELETE /api/inventory/reservations/{orderId}` reserve and release stock. |
 | Payments | `PUT /api/payments/{orderId}` registers payment terms and `GET` on the same path reads the result. `PUT /api/payments/{orderId}/outcome` records an observed charge, decline, no-charge outcome, or refund. |
 
-## PostgreSQL integration tests
+## Messaging
 
-The integration projects start PostgreSQL 17.12 through Testcontainers, migrate a fresh database, and exercise each API with WebApplicationFactory. The fixtures dispose of their containers at the end of each suite. They provide the test connection strings independently of the normal service settings.
+| Producer or consumer | Contract | Outcome |
+| --- | --- | --- |
+| Orders HTTP creation | Publishes `OrderCreatedV1` | A committed event describes the new order, amount, currency and lines. |
+| `inventory-reserve-v1` | Receives `ReserveInventoryV1` | Publishes `InventoryReservationEvaluatedV1`. |
+| `payments-register-v1` | Receives `RegisterPaymentV1` | Publishes `PaymentRegistrationEvaluatedV1`. A successful result records the payment terms in `Pending`. |
+
+Send commands to the named queues. Bind subscriber queues to the events before publishing. Creating an order publishes its event, and the future Saga will decide when to send the commands. Each database owns its MassTransit Inbox and Outbox tables. The API `/health` checks the database and the bus. During a broker outage, a request that reaches Orders can still commit its data and outbox row. The local Aspire database and broker use disposable containers. See the [transactional messaging decision](../docs/adr/0006-transactional-messaging.md) for transaction boundaries and replay behavior.
+
+## Integration tests
+
+The integration projects start PostgreSQL 17.12 and RabbitMQ 4.4 through Testcontainers, migrate fresh databases, and exercise the APIs with WebApplicationFactory. The fixtures provide isolated connection strings and dispose of the containers. The messaging tests send and receive messages on the real broker and inspect the committed database state.
 
 ## Accepted design decisions
 

@@ -30,7 +30,8 @@ public sealed class OrdersApiTests(OrdersApiFixture fixture) : IClassFixture<Ord
             builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["ConnectionStrings:Orders"] = connection.ConnectionString
+                    ["ConnectionStrings:Orders"] = connection.ConnectionString,
+                    ["ConnectionStrings:rabbitmq"] = fixture.BrokerConnectionString
                 })));
         using var client = factory.CreateClient();
         var cancellationToken = TestContext.Current.CancellationToken;

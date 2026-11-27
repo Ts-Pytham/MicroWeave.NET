@@ -46,7 +46,10 @@ internal sealed class PostgreSqlInventoryStore(InventoryDbContext database) : II
         IReadOnlyList<ReservationItem>? requestedItems,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        // The Consumer Outbox owns the transaction when this operation comes from RabbitMQ.
+        await using var transaction = database.Database.CurrentTransaction is null
+            ? await database.Database.BeginTransactionAsync(cancellationToken)
+            : null;
 
         // Serialize operations for a reservation even before its row exists.
         var lockKey = BinaryPrimitives.ReadInt64LittleEndian(orderId.ToByteArray());
@@ -67,6 +70,11 @@ internal sealed class PostgreSqlInventoryStore(InventoryDbContext database) : II
             var delta = product.ReservedQuantity - before[product.ProductId];
             if (delta != 0 && !await UpdateStockAsync(product.ProductId, delta, cancellationToken))
             {
+                if (transaction is null)
+                {
+                    throw new DbUpdateConcurrencyException("Stock changed during a reservation. Roll back the consumer transaction.");
+                }
+
                 await transaction.RollbackAsync(cancellationToken);
                 database.ChangeTracker.Clear();
                 return Result.Failure(new Error("inventory.stock.changed", "Stock changed concurrently. Retry the operation.", ErrorKind.Conflict));
@@ -79,7 +87,10 @@ internal sealed class PostgreSqlInventoryStore(InventoryDbContext database) : II
         }
 
         await database.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
         return result;
     }
 

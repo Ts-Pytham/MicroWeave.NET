@@ -14,6 +14,7 @@ builder.AddServiceDefaults();
 builder.Services.AddPostgreSqlReadiness<PaymentsDbContext>();
 builder.Services.AddPaymentsApplication();
 builder.Services.AddPaymentsPersistence();
+builder.Services.AddPaymentsMessaging();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 

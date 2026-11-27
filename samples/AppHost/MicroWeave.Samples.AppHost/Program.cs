@@ -3,7 +3,7 @@ using Aspire.Hosting.ApplicationModel;
 
 var builder = DistributedApplication.CreateBuilder(args);
 var postgres = builder.AddPostgres("postgres").WithImageTag("17.12");
-builder.AddRabbitMQ("rabbitmq");
+var rabbitMq = builder.AddRabbitMQ("rabbitmq");
 
 AddService("Orders", postgres.AddDatabase("orders-db", "microweave_orders"));
 AddService("Inventory", postgres.AddDatabase("inventory-db", "microweave_inventory"));
@@ -22,6 +22,7 @@ void AddService(string service, IResourceBuilder<PostgresDatabaseResource> datab
 
     builder.AddDotnetProject(name, project)
         .WithReference(database, connectionName: service)
+        .WithReference(rabbitMq)
         .WaitForCompletion(migration)
         .WithHttpEndpoint()
         .WithHttpHealthCheck("/health");

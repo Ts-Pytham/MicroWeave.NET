@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MicroWeave.Core.Results;
+using MicroWeave.Messaging.MassTransit;
+using MicroWeave.Samples.Contracts.Orders.V1;
 using MicroWeave.Samples.Orders.Application;
 using MicroWeave.Samples.Orders.Domain;
 using Npgsql;
@@ -7,7 +9,7 @@ using MicroWeave.Samples.Orders.Application.GetOrder;
 
 namespace MicroWeave.Samples.Orders.Infrastructure;
 
-internal sealed class PostgreSqlOrderStore(OrdersDbContext database) : IOrderStore
+internal sealed class PostgreSqlOrderStore(OrdersDbContext database, IIntegrationEventPublisher publisher) : IOrderStore
 {
     public async Task<Result<Guid>> AddAsync(Order order, string requestKey, string fingerprint, CancellationToken cancellationToken)
     {
@@ -19,6 +21,9 @@ internal sealed class PostgreSqlOrderStore(OrdersDbContext database) : IOrderSto
 
         database.Orders.Add(order);
         database.Requests.Add(new OrderRequest(requestKey, fingerprint, order.Id));
+        await publisher.PublishAsync(new OrderCreatedV1(order.Id, order.Total.Amount, order.Total.Currency,
+            order.Items.Select(item => new OrderLineV1(item.ProductId, item.Quantity)).ToArray()),
+            order.Id, cancellationToken);
 
         try
         {

@@ -6,6 +6,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="MicroWeave.Messaging.MassTransit" />
+    <ProjectReference Include="../../../Contracts/MicroWeave.Samples.Contracts/MicroWeave.Samples.Contracts.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <ProjectReference Include="../MicroWeave.Samples.Orders.Application/MicroWeave.Samples.Orders.Application.csproj" />
     <ProjectReference Include="../MicroWeave.Samples.Orders.Domain/MicroWeave.Samples.Orders.Domain.csproj" />

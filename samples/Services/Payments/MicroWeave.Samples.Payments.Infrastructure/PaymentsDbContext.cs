@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Payments.Domain;
 
 namespace MicroWeave.Samples.Payments.Infrastructure;
@@ -9,6 +10,8 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.AddMessagingOutbox();
+
         var payments = model.Entity<Payment>();
         payments.ToTable("payments", table => table.HasCheckConstraint("ck_payments_positive_amount", "amount > 0"));
         payments.HasKey(payment => payment.OrderId).HasName("pk_payments");

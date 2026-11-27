@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Samples.Orders.Domain;
 
 namespace MicroWeave.Samples.Orders.Infrastructure;
@@ -11,6 +12,8 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.AddMessagingOutbox();
+
         var orders = model.Entity<Order>();
         orders.ToTable("orders", table => table.HasCheckConstraint("ck_orders_total", "total_amount > 0"));
         orders.HasKey(order => order.Id);

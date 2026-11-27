@@ -9,9 +9,11 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../../../samples/Services/Payments/MicroWeave.Samples.Payments.Api/MicroWeave.Samples.Payments.Api.csproj" />
     <Compile Include="../../Shared/PostgreSqlApiFixture.cs" Link="PostgreSqlApiFixture.cs" />
+    <Compile Include="../../Shared/BrokerProbe.cs" Link="BrokerProbe.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

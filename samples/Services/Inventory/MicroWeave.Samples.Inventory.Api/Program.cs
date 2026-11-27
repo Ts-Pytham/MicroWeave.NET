@@ -15,6 +15,7 @@ builder.AddServiceDefaults();
 builder.Services.AddPostgreSqlReadiness<InventoryDbContext>();
 builder.Services.AddInventoryApplication();
 builder.Services.AddInventoryPersistence();
+builder.Services.AddInventoryMessaging();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 

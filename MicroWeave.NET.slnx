@@ -1,6 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/MicroWeave.Core/MicroWeave.Core.csproj" />
+    <Project Path="src/MicroWeave.Messaging.MassTransit/MicroWeave.Messaging.MassTransit.csproj" />
+  </Folder>
+  <Folder Name="/samples/Contracts/">
+    <Project Path="samples/Contracts/MicroWeave.Samples.Contracts/MicroWeave.Samples.Contracts.csproj" />
   </Folder>
   <Folder Name="/samples/Hosting/">
     <Project Path="samples/AppHost/MicroWeave.Samples.AppHost/MicroWeave.Samples.AppHost.csproj" />

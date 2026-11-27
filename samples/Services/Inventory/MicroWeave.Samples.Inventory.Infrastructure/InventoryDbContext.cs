@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using MicroWeave.Messaging.MassTransit;
 using MicroWeave.Core.Results;
 using MicroWeave.Samples.Inventory.Domain;
 
@@ -13,6 +14,8 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.AddMessagingOutbox();
+
         var stock = model.Entity<ProductStock>();
         stock.ToTable("product_stock", table => table.HasCheckConstraint(
             "ck_product_stock_quantities", "reserved_quantity >= 0 AND reserved_quantity <= on_hand_quantity"));
