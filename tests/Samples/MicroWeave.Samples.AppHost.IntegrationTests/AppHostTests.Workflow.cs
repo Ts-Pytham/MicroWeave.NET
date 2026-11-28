@@ -53,8 +53,7 @@ public sealed partial class AppHostTests
         var timedOut = await CreateAsync(productId, 23m);
         await WaitForOrderAsync(orders, timedOut, OrderStatus.PaymentPending, cancellationToken);
         await StopAsync("orders");
-        // Keep Orders down beyond its persisted payment deadline.
-        await Task.Delay(TimeSpan.FromSeconds(9), cancellationToken);
+        await WaitForPersistedDeadlineAsync(app, timedOut, cancellationToken);
         await StartAsync("orders");
         using var restarted = app.CreateHttpClient("gateway");
         var recovered = await WaitForOrderAsync(restarted, timedOut, OrderStatus.Cancelled, cancellationToken);
@@ -130,6 +129,23 @@ public sealed partial class AppHostTests
             var started = await commands.ExecuteCommandAsync(service, KnownResourceCommands.StartCommand, cancellationToken);
             started.Success.Should().BeTrue("{0}", started.Message);
             await app.ResourceNotifications.WaitForResourceHealthyAsync(service, cancellationToken);
+        }
+    }
+
+    private static async Task WaitForPersistedDeadlineAsync(DistributedApplication app, Guid orderId,
+        CancellationToken cancellationToken)
+    {
+        var connection = await app.GetConnectionStringAsync("orders-db", cancellationToken);
+        await using var database = new NpgsqlConnection(connection);
+        await database.OpenAsync(cancellationToken);
+        await using var read = new NpgsqlCommand(
+            "SELECT next_action_utc - clock_timestamp() FROM order_workflows WHERE order_id = $1 AND timed_out_utc IS NULL", database);
+        read.Parameters.Add(new NpgsqlParameter { Value = orderId });
+        var value = await read.ExecuteScalarAsync(cancellationToken);
+        var remaining = value.Should().BeOfType<TimeSpan>("order {0} should retain an unprocessed payment deadline", orderId).Which;
+        if (remaining > TimeSpan.Zero)
+        {
+            await Task.Delay(remaining, cancellationToken);
         }
     }
 

@@ -17,7 +17,7 @@ public sealed partial class AppHostTests
     public async Task AppHost_StartsMigratedApisAndCompletesDistributedWorkflows()
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        deadline.CancelAfter(TimeSpan.FromMinutes(3));
+        deadline.CancelAfter(TimeSpan.FromMinutes(5));
         var cancellationToken = deadline.Token;
         var calls = 0;
         await using var upstream = WebApplication.CreateSlimBuilder().Build();
@@ -36,7 +36,7 @@ public sealed partial class AppHostTests
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.MicroWeave_Samples_AppHost>(
             new DistributedApplicationTestingBuilderOptions { EnableDashboard = true }, [], cancellationToken);
         builder.CreateResourceBuilder<IResourceWithEnvironment>("orders")
-            .WithEnvironment("OrderWorkflow__StepTimeout", "00:00:08")
+            .WithEnvironment("OrderWorkflow__StepTimeout", "00:00:30")
             .WithEnvironment("OrderWorkflow__CompensationInterval", "00:00:02");
         builder.CreateResourceBuilder<IResourceWithEnvironment>("inventory")
             .WithEnvironment("Inventory__IncludeInstanceHeader", "true");
